@@ -67,6 +67,56 @@ function resetModuleBanner() {
     <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
 
     <style>
+        .pos-logo-hero {
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+    padding: 6px 12px 6px 8px;
+    border-radius: 16px;
+    background: linear-gradient(135deg, rgba(16, 185, 129, 0.18), rgba(5, 150, 105, 0.05));
+    border: 1px solid rgba(52, 211, 153, 0.45);
+    box-shadow: 0 6px 20px -4px rgba(16, 185, 129, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.25);
+}
+
+.pos-logo-badge {
+    width: 46px;
+    height: 46px;
+    border-radius: 13px;
+    background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+    box-shadow: 0 0 18px rgba(16, 185, 129, 0.75);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+.pos-logo-badge i {
+    color: #ffffff !important;
+    font-size: 22px !important;
+}
+
+.pos-logo-wordmark {
+    font-size: 1.45rem !important; /* ~23px para que destaque */
+    line-height: 1.05 !important;
+    font-weight: 900 !important;
+    letter-spacing: 0.6px !important;
+    text-transform: uppercase;
+    filter: drop-shadow(0 2px 8px rgba(16, 185, 129, 0.45));
+}
+
+.pos-logo-wordmark--compact {
+    font-size: 1.15rem !important;
+}
+
+.pos-logo-badge--compact {
+    width: 36px;
+    height: 36px;
+    border-radius: 10px;
+}
+
+.pos-logo-badge--compact i {
+    font-size: 16px !important;
+}
         /* Estilos profesionales para tarjetas variadas de Clientes & Crédito */
 .client-card-pro {
     transition: transform 0.22s ease, box-shadow 0.22s ease, border-color 0.22s ease;
@@ -442,17 +492,16 @@ body.dark-mode .client-card-executive {
 
   <!-- BANNER PROFESIONAL DE AVISO DE VENCIMIENTO DE LICENCIA -->
 <div id="license-warning-banner" class="fixed top-5 left-1/2 -translate-x-1/2 z-50 bg-slate-900/95 text-white px-5 py-3 rounded-2xl shadow-2xl backdrop-blur-md flex items-center gap-4 border border-amber-500/30 transition-all duration-700 opacity-0 pointer-events-none transform -translate-y-4 max-w-md w-[90%] md:w-auto">
-    <!-- Contenedor del Logo POS Master -->
-    <div class="flex items-center gap-2 pr-3 border-r border-slate-700/80 shrink-0">
-        <div class="animated-pos-logo logo-particles-container">
-            <i class="fa-solid fa-cash-register text-emerald-400 text-lg"></i>
-            <span class="particle-symbol">+</span>
-            <span class="particle-symbol">%</span>
-            <span class="particle-symbol">$</span>
-            <span class="particle-symbol">-</span>
-        </div>
-        <span class="animated-pos-title text-sm font-extrabold tracking-wide">POS Master</span>
+  <div class="pos-logo-hero">
+    <div class="animated-pos-logo logo-particles-container pos-logo-badge">
+        <i class="fa-solid fa-cash-register"></i>
+        <span class="particle-symbol">+</span>
+        <span class="particle-symbol">%</span>
+        <span class="particle-symbol">$</span>
+        <span class="particle-symbol">-</span>
     </div>
+    <span class="animated-pos-title pos-logo-wordmark">POS Master</span>
+</div>
 
     <!-- Mensaje con Ícono de Alerta -->
     <div class="flex items-center gap-2.5 flex-1 min-w-0">
@@ -765,6 +814,9 @@ body.dark-mode .client-card-executive {
                 <button onclick="switchTab('reports')" id="btn-reports" class="w-full flex items-center gap-3 px-4 py-3 rounded-xl hover:bg-slate-800 transition">
                     <i class="fa-solid fa-chart-line w-5"></i> Reportes
                 </button>
+                <button onclick="switchTab('pettycash')" id="btn-pettycash" class="w-full flex items-center gap-3 px-4 py-3 rounded-xl hover:bg-slate-800 transition">
+    <i class="fa-solid fa-coins w-5"></i> Caja Menor / Nómina
+</button>
             </nav>
             <div class="p-4 border-t border-slate-800 text-xs text-slate-400 text-center space-y-1">
                 <div>Sistema POS v2.2 - Profesional</div>
@@ -829,6 +881,7 @@ body.dark-mode .client-card-executive {
                     <button onclick="switchTab('accounts'); toggleMobileMoreMenu();" id="mob-btn-accounts" class="flex items-center gap-3 p-3 rounded-xl bg-slate-50 border border-slate-100 text-slate-700 font-medium text-xs active:bg-emerald-50">
                         <i class="fa-solid fa-wallet text-emerald-600 text-base"></i> Bancos & Efec.
                     </button>
+
                     <button onclick="switchTab('billing'); toggleMobileMoreMenu();" id="mob-btn-billing" class="flex items-center gap-3 p-3 rounded-xl bg-slate-50 border border-slate-100 text-slate-700 font-medium text-xs active:bg-emerald-50">
     <i class="fa-solid fa-file-invoice-dollar text-emerald-600 text-base"></i> Facturación
 </button>
@@ -844,6 +897,9 @@ body.dark-mode .client-card-executive {
                     <button onclick="switchTab('reports'); toggleMobileMoreMenu();" id="mob-btn-reports" class="flex items-center gap-3 p-3 rounded-xl bg-slate-50 border border-slate-100 text-slate-700 font-medium text-xs active:bg-emerald-50">
                         <i class="fa-solid fa-chart-line text-emerald-600 text-base"></i> Reportes
                     </button>
+                    <button onclick="switchTab('pettycash'); toggleMobileMoreMenu();" id="mob-btn-pettycash" class="flex items-center gap-3 p-3 rounded-xl bg-slate-50 border border-slate-100 text-slate-700 font-medium text-xs active:bg-emerald-50">
+    <i class="fa-solid fa-coins text-amber-600 text-base"></i> Caja Menor
+</button>
                 </div>
                 
                 <!-- NUEVO: Indicador de licencia para versión móvil reubicado correctamente -->
@@ -902,6 +958,99 @@ body.dark-mode .client-card-executive {
 
             <!-- Contenedor de Vistas -->
             <div class="p-3 md:p-6 flex-1">
+                <section id="view-pettycash" class="hidden space-y-4 md:space-y-6">
+    <!-- Tarjetas Resumen -->
+    <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+        <div class="bg-white p-4 md:p-5 rounded-2xl shadow-sm border-l-4 border-amber-500">
+            <p class="text-[10px] md:text-xs text-slate-500 font-bold uppercase">Total Gastos Caja Menor</p>
+            <h3 id="pc-total-expenses" class="text-lg md:text-2xl font-bold text-slate-800 mt-1">$0.000</h3>
+        </div>
+        <div class="bg-white p-4 md:p-5 rounded-2xl shadow-sm border-l-4 border-indigo-500">
+            <p class="text-[10px] md:text-xs text-slate-500 font-bold uppercase">Pagos de Nómina</p>
+            <h3 id="pc-total-payroll" class="text-lg md:text-2xl font-bold text-indigo-700 mt-1">$0.000</h3>
+        </div>
+        <div class="bg-white p-4 md:p-5 rounded-2xl shadow-sm border-l-4 border-emerald-500">
+            <p class="text-[10px] md:text-xs text-slate-500 font-bold uppercase">Comisiones Pagadas</p>
+            <h3 id="pc-total-commissions" class="text-lg md:text-2xl font-bold text-emerald-700 mt-1">$0.000</h3>
+        </div>
+    </div>
+
+    <!-- Formulario de Registro -->
+    <div class="bg-white rounded-2xl shadow-sm p-4 md:p-6 border border-slate-100 space-y-4">
+        <div class="border-b pb-3">
+            <h2 class="text-base md:text-lg font-bold text-slate-800 flex items-center gap-2">
+                <i class="fa-solid fa-receipt text-amber-500"></i> Registrar Salida de Caja Menor / Nómina / Comisión
+            </h2>
+            <p class="text-xs text-slate-500 mt-0.5">El monto se descontará automáticamente del saldo de la cuenta seleccionada.</p>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-4 gap-3">
+            <div>
+                <label class="block text-xs font-semibold text-slate-500 uppercase mb-1">Tipo de Gasto</label>
+                <select id="pc-category" class="w-full px-3 py-2 border border-slate-200 rounded-xl text-xs md:text-sm font-semibold bg-slate-50 focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                    <option value="Caja Menor">Caja Menor (General)</option>
+                    <option value="Nómina">Pago de Nómina</option>
+                    <option value="Comisión">Pago de Comisión</option>
+                </select>
+            </div>
+
+            <div>
+                <label class="block text-xs font-semibold text-slate-500 uppercase mb-1">Empleado / Beneficiario</label>
+                <input type="text" id="pc-beneficiary" placeholder="Ej. Carlos Pérez / Mensajería" class="w-full px-3 py-2 border border-slate-200 rounded-xl text-xs md:text-sm bg-slate-50 focus:outline-none focus:ring-2 focus:ring-emerald-500">
+            </div>
+
+            <div>
+                <label class="block text-xs font-semibold text-slate-500 uppercase mb-1">Cuenta de Origen ($)</label>
+                <select id="pc-account" class="w-full px-3 py-2 border border-slate-200 rounded-xl text-xs md:text-sm font-semibold bg-slate-50 focus:outline-none focus:ring-2 focus:ring-emerald-500"></select>
+            </div>
+
+            <div>
+                <label class="block text-xs font-semibold text-slate-500 uppercase mb-1">Valor a Descontar ($)</label>
+                <input type="number" id="pc-amount" min="1" placeholder="0" class="w-full px-3 py-2 border border-slate-200 rounded-xl text-xs md:text-sm font-bold text-rose-600 bg-slate-50 focus:outline-none focus:ring-2 focus:ring-emerald-500">
+            </div>
+        </div>
+
+        <div class="flex flex-col md:flex-row gap-3 items-stretch md:items-end">
+            <div class="flex-1">
+                <label class="block text-xs font-semibold text-slate-500 uppercase mb-1">Concepto / Observación</label>
+                <input type="text" id="pc-concept" placeholder="Ej. Quincena primera semana, comisión por ventas, insumos de aseo..." class="w-full px-3 py-2 border border-slate-200 rounded-xl text-xs md:text-sm bg-slate-50 focus:outline-none focus:ring-2 focus:ring-emerald-500">
+            </div>
+
+            <button onclick="registerPettyCashExpense()" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-5 py-2.5 rounded-xl transition shadow-md text-xs md:text-sm flex items-center justify-center gap-2 whitespace-nowrap">
+                <i class="fa-solid fa-minus-circle"></i> Registrar y Descontar
+            </button>
+        </div>
+    </div>
+
+    <!-- Filtro y Tabla de Historial -->
+    <div class="bg-white rounded-2xl shadow-sm p-4 md:p-6 border border-slate-100 space-y-4">
+        <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-3">
+            <h3 class="text-sm md:text-base font-bold text-slate-800">Historial de Gastos, Nóminas y Comisiones</h3>
+            <select id="pc-filter-type" onchange="renderPettyCash()" class="px-3 py-2 border border-slate-200 rounded-xl text-xs font-semibold bg-slate-50">
+                <option value="ALL">Todos los registros</option>
+                <option value="Caja Menor">Solo Caja Menor</option>
+                <option value="Nómina">Solo Nóminas</option>
+                <option value="Comisión">Solo Comisiones</option>
+            </select>
+        </div>
+
+        <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse min-w-[680px]">
+                <thead>
+                    <tr class="bg-slate-50 border-b border-slate-100 text-slate-500 text-xs font-bold uppercase">
+                        <th class="p-3">Fecha</th>
+                        <th class="p-3">Tipo</th>
+                        <th class="p-3">Beneficiario / Concepto</th>
+                        <th class="p-3">Cuenta Descontada</th>
+                        <th class="p-3 text-right">Valor ($)</th>
+                        <th class="p-3 text-center">Acciones</th>
+                    </tr>
+                </thead>
+                <tbody id="pettycash-table-body" class="divide-y divide-slate-100 text-xs md:text-sm text-slate-700"></tbody>
+            </table>
+        </div>
+    </div>
+</section>
                <!-- VISTA 9: FACTURACIÓN GENERAL -->
 <section id="view-billing" class="hidden space-y-4 md:space-y-6">
     <div class="bg-white rounded-2xl shadow-sm p-4 md:p-6 flex flex-col md:flex-row justify-between items-start md:items-center gap-3">
@@ -3132,55 +3281,64 @@ function transferStockToAlmacen(productId) {
                 }
             }, 8000);
         }
-
-        // --- INFORMACIÓN DE CADA MÓDULO ---
-        const modulesInfo = {
-            pos: {
-                title: "Terminal de Venta (POS)",
-                icon: "fa-cart-shopping",
-                desc: "Modulo para registrar ventas rápidas en efectivo, transferencia o crédito. Permite agregar artículos al carrito, gestionar clientes y enviar facturas instantáneas o cotizaciones por WhatsApp."
-            },
-            billing: {
-    title: "Módulo de Facturación Central",
-    icon: "fa-file-invoice-dollar",
-    desc: "Repositorio unificado de todas las facturas de ventas a clientes y facturas de compras a proveedores expedidas en el sistema."
-},
-            inventory: {
-                title: "Gestión de Inventario",
-                icon: "fa-boxes-stacked",
-                desc: "Permite catalogar tus productos, ajustar precios, controlar el stock disponible y agregar nuevos artículos al catálogo general."
-            },
-            cash: {
-                title: "Control & Cierre de Caja",
-                icon: "fa-vault",
-                desc: "Permite aperturear el turno con un fondo inicial, monitorear el dinero recaudado en efectivo y bancos, y realizar cierres de caja con historial completo de auditoría."
-            },
-            accounts: {
-                title: "Bancos & Efectivo",
-                icon: "fa-wallet",
-                desc: "Administra las cuentas bancarias (Bancolombia, Nequi, etc.) y cajas registradoras del negocio para realizar un seguimiento exacto de los saldos acumulados."
-            },
-            payables: {
-                title: "Cuentas por Pagar & Proveedores",
-                icon: "fa-file-invoice-dollar",
-                desc: "Módulo para la gestión de proveedores y facturas de compra pendientes. Permite registrar abonos progresivos descontando dinero directo de tus cuentas."
-            },
-            clients: {
-                title: "Clientes & Cartera de Crédito",
-                icon: "fa-users",
-                desc: "Gestiona las cuentas por cobrar, controla los saldos de clientes con crédito (fiado) y registra abonos a la deuda acumulada."
-            },
-            statistics: {
-                title: "Estadísticas Profesionales",
-                icon: "fa-chart-pie",
-                desc: "Visualiza indicadores clave de rendimiento (KPIs), flujo financiero, balances netos, ingresos vs gastos y gráficos comparativos de ventas."
-            },
-            reports: {
-                title: "Reportes & Historial de Ventas",
-                icon: "fa-chart-line",
-                desc: "Consulta el historial completo de ventas realizadas, exporta datos consolidados a Excel y analiza métricas generales de productos comercializados."
-            }
-        };
+// --- INFORMACIÓN DE CADA MÓDULO ---
+const modulesInfo = {
+    pos: {
+        title: "Terminal de Venta (POS)",
+        icon: "fa-cart-shopping",
+        desc: "Módulo para registrar ventas rápidas en efectivo, transferencia o crédito. Permite agregar artículos al carrito, gestionar clientes y enviar facturas instantáneas o cotizaciones por WhatsApp."
+    },
+    billing: {
+        title: "Módulo de Facturación Central",
+        icon: "fa-file-invoice-dollar",
+        desc: "Repositorio unificado de todas las facturas de ventas a clientes y facturas de compras a proveedores expedidas en el sistema."
+    },
+    inventory: {
+        title: "Gestión de Inventario",
+        icon: "fa-boxes-stacked",
+        desc: "Permite catalogar tus productos, ajustar precios, controlar el stock disponible y agregar nuevos artículos al catálogo general."
+    },
+    bodega: {
+        title: "Módulo de Bodega de Perfumes",
+        icon: "fa-warehouse",
+        desc: "Gestiona el inventario central de perfumes en bodega y realiza traslados de mercancía hacia el almacén de ventas."
+    },
+    cash: {
+        title: "Control & Cierre de Caja",
+        icon: "fa-vault",
+        desc: "Permite aperturar el turno con un fondo inicial, monitorear el dinero recaudado en efectivo y bancos, y realizar cierres de caja con historial completo de auditoría."
+    },
+    accounts: {
+        title: "Bancos & Efectivo",
+        icon: "fa-wallet",
+        desc: "Administra las cuentas bancarias (Bancolombia, Nequi, etc.) y cajas registradoras del negocio para realizar un seguimiento exacto de los saldos acumulados."
+    },
+    payables: {
+        title: "Cuentas por Pagar & Proveedores",
+        icon: "fa-file-invoice-dollar",
+        desc: "Módulo para la gestión de proveedores y facturas de compra pendientes. Permite registrar abonos progresivos descontando dinero directo de tus cuentas."
+    },
+    clients: {
+        title: "Clientes & Cartera de Crédito",
+        icon: "fa-users",
+        desc: "Gestiona las cuentas por cobrar, controla los saldos de clientes con crédito (fiado) y registra abonos a la deuda acumulada."
+    },
+    statistics: {
+        title: "Estadísticas Profesionales",
+        icon: "fa-chart-pie",
+        desc: "Visualiza indicadores clave de rendimiento (KPIs), flujo financiero, balances netos, ingresos vs gastos y gráficos comparativos de ventas."
+    },
+    reports: {
+        title: "Reportes & Historial de Ventas",
+        icon: "fa-chart-line",
+        desc: "Consulta el historial completo de ventas realizadas, exporta datos consolidados a Excel y analiza métricas generales de productos comercializados."
+    },
+    pettycash: {
+        title: "Caja Menor / Nómina / Comisiones",
+        icon: "fa-coins",
+        desc: "Registra gastos operativos de caja menor, pagos de nómina y comisiones descontando el monto directamente de la cuenta seleccionada."
+    }
+};
 
         function updateModuleInfoBanner(tabKey) {
             const info = modulesInfo[tabKey];
@@ -3698,6 +3856,7 @@ function switchTab(tab) {
         if (tab === 'accounts') moduleName = 'Bancos & Efectivo';
         if (tab === 'statistics') moduleName = 'Estadísticas';
         if (tab === 'reports') moduleName = 'Reportes';
+        if (tab === 'pettycash') { populatePettyCashAccounts(); renderPettyCash(); }
 
         const pin = prompt(`Ingrese el código PIN de seguridad de 4 dígitos para acceder a ${moduleName}:`);
         if (pin === null) return; 
@@ -3707,7 +3866,7 @@ function switchTab(tab) {
         }
     }
 
-    const tabs = ['pos', 'inventory', 'cash', 'accounts', 'payables', 'clients', 'statistics', 'reports', 'billing', 'bodega'];
+   const tabs = ['pos', 'inventory', 'cash', 'accounts', 'payables', 'clients', 'statistics', 'reports', 'billing', 'bodega', 'pettycash'];
     tabs.forEach(t => {
         const view = document.getElementById(`view-${t}`);
         const btn = document.getElementById(`btn-${t}`);
@@ -4893,6 +5052,251 @@ saveData();
                 }
             });
         }
+        // 1. Población del selector de cuentas en Caja Menor
+function populatePettyCashAccounts() {
+    const el = document.getElementById('pc-account');
+    if (!el || !Array.isArray(state.accounts)) return;
+
+    el.innerHTML = '';
+    state.accounts.forEach(acc => {
+        el.innerHTML += `<option value="${acc.id}">${acc.name} (${acc.type}) - ${formatCOP(acc.balance)}</option>`;
+    });
+}
+// =========================================================================
+// MÓDULO CAJA MENOR / NÓMINA: PERSISTENCIA Y ENVÍO POR WHATSAPP
+// =========================================================================
+
+// 1. Cargar historial guardado al iniciar
+if (!state.pettyCash) {
+    state.pettyCash = JSON.parse(localStorage.getItem('pos_petty_cash')) || [];
+}
+
+// 2. Asegurar persistencia automática en localStorage y Firestore cada vez que se ejecute saveData()
+(function hookPettyCashPersistence() {
+    if (typeof saveData === 'function') {
+        const originalSaveData = saveData;
+        saveData = async function () {
+            localStorage.setItem('pos_petty_cash', JSON.stringify(state.pettyCash || []));
+            await originalSaveData();
+            try {
+                await db.collection("pos_database").doc("main_data").set({
+                    pettyCash: state.pettyCash || []
+                }, { merge: true });
+            } catch (err) {
+                console.error("Error sincronizando Caja Menor en la nube:", err);
+            }
+        };
+    }
+
+    // Cargar desde Firebase en tiempo real si hay datos más recientes en la nube
+    if (typeof db !== 'undefined') {
+        db.collection("pos_database").doc("main_data").onSnapshot((doc) => {
+            if (doc.exists && Array.isArray(doc.data().pettyCash)) {
+                const cloudPetty = doc.data().pettyCash;
+                if (cloudPetty.length >= (state.pettyCash || []).length) {
+                    state.pettyCash = cloudPetty;
+                    localStorage.setItem('pos_petty_cash', JSON.stringify(state.pettyCash));
+                    renderPettyCash();
+                }
+            }
+        });
+    }
+})();
+
+// 3. Registrar salida, descontar de la cuenta y guardar permanentemente
+function registerPettyCashExpense() {
+    if (!state.cashRegister || !state.cashRegister.isOpen) {
+        return alert('La caja está cerrada. Debes abrir la caja antes de registrar salidas.');
+    }
+
+    const category = document.getElementById('pc-category').value;
+    const beneficiary = document.getElementById('pc-beneficiary').value.trim();
+    const accountId = parseInt(document.getElementById('pc-account').value, 10);
+    const amount = parseFloat(document.getElementById('pc-amount').value);
+    const concept = document.getElementById('pc-concept').value.trim() || 'Sin observación';
+
+    if (!beneficiary) return alert('Ingresa el nombre del empleado o beneficiario.');
+    if (isNaN(amount) || amount <= 0) return alert('Ingresa un valor válido mayor a 0.');
+
+    const account = state.accounts.find(a => a.id === accountId);
+    if (!account) return alert('Selecciona una cuenta de origen válida.');
+    if (account.balance < amount) {
+        return alert(`Saldo insuficiente en ${account.name}. Disponible: ${formatCOP(account.balance)}`);
+    }
+
+    // Descontar de la cuenta seleccionada
+    account.balance -= amount;
+
+    const newRecord = {
+        id: Date.now(),
+        date: new Date().toLocaleString('es-CO'),
+        category: category,
+        beneficiary: beneficiary,
+        accountId: account.id,
+        accountName: account.name,
+        amount: amount,
+        concept: concept
+    };
+
+    if (!Array.isArray(state.pettyCash)) state.pettyCash = [];
+    state.pettyCash.unshift(newRecord);
+
+    // Guardar en localStorage y Firebase
+    localStorage.setItem('pos_petty_cash', JSON.stringify(state.pettyCash));
+    saveData();
+
+    // Limpiar formulario
+    document.getElementById('pc-beneficiary').value = '';
+    document.getElementById('pc-amount').value = '';
+    document.getElementById('pc-concept').value = '';
+
+    refreshAllUI();
+    renderPettyCash();
+
+    if (confirm(`✅ Salida registrada por ${formatCOP(amount)}.\n\n¿Deseas enviar este comprobante por WhatsApp ahora?`)) {
+        sendPettyCashWhatsApp(newRecord.id);
+    }
+}
+
+// 4. Renderizar tarjetas resumen y tabla con botón de WhatsApp por cada registro
+function renderPettyCash() {
+    const tbody = document.getElementById('pettycash-table-body');
+    if (!tbody) return;
+
+    if (!Array.isArray(state.pettyCash)) {
+        state.pettyCash = JSON.parse(localStorage.getItem('pos_petty_cash')) || [];
+    }
+
+    // Actualizar totales de las 3 tarjetas superiores
+    const totalGastos = state.pettyCash
+        .filter(r => r.category === 'Caja Menor')
+        .reduce((sum, r) => sum + Number(r.amount || 0), 0);
+    const totalNomina = state.pettyCash
+        .filter(r => r.category === 'Nómina')
+        .reduce((sum, r) => sum + Number(r.amount || 0), 0);
+    const totalComisiones = state.pettyCash
+        .filter(r => r.category === 'Comisión')
+        .reduce((sum, r) => sum + Number(r.amount || 0), 0);
+
+    const elGastos = document.getElementById('pc-total-expenses');
+    const elNomina = document.getElementById('pc-total-payroll');
+    const elComisiones = document.getElementById('pc-total-commissions');
+    if (elGastos) elGastos.innerText = formatCOP(totalGastos);
+    if (elNomina) elNomina.innerText = formatCOP(totalNomina);
+    if (elComisiones) elComisiones.innerText = formatCOP(totalComisiones);
+
+    // Filtrar registros
+    const filterType = document.getElementById('pc-filter-type')?.value || 'ALL';
+    const filtered = state.pettyCash.filter(r => filterType === 'ALL' || r.category === filterType);
+
+    tbody.innerHTML = '';
+    if (filtered.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="6" class="p-4 text-center text-slate-400">No hay registros de salidas en Caja Menor.</td></tr>';
+        return;
+    }
+
+    filtered.forEach(r => {
+        let badgeColor = 'bg-amber-100 text-amber-800';
+        if (r.category === 'Nómina') badgeColor = 'bg-indigo-100 text-indigo-800';
+        if (r.category === 'Comisión') badgeColor = 'bg-emerald-100 text-emerald-800';
+
+        tbody.innerHTML += `
+            <tr class="hover:bg-slate-50 transition border-b border-slate-100">
+                <td class="p-3 text-slate-500 text-xs">${r.date}</td>
+                <td class="p-3">
+                    <span class="px-2.5 py-1 rounded-full text-xs font-bold ${badgeColor}">${r.category}</span>
+                </td>
+                <td class="p-3">
+                    <div class="font-bold text-slate-800">${r.beneficiary}</div>
+                    <div class="text-xs text-slate-500">${r.concept || ''}</div>
+                </td>
+                <td class="p-3 font-medium text-slate-700">${r.accountName}</td>
+                <td class="p-3 text-right font-bold text-rose-600">-${formatCOP(r.amount)}</td>
+                <td class="p-3 text-center">
+                    <div class="flex items-center justify-center gap-1.5">
+                        <button onclick="sendPettyCashWhatsApp(${r.id})" class="px-2.5 py-1.5 bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 rounded-xl text-xs font-bold transition flex items-center gap-1" title="Enviar registro por WhatsApp">
+                            <i class="fa-brands fa-whatsapp text-sm"></i> WhatsApp
+                        </button>
+                        <button onclick="deletePettyCashRecord(${r.id})" class="p-1.5 bg-rose-50 hover:bg-rose-100 text-rose-600 rounded-xl text-xs" title="Eliminar registro">
+                            <i class="fa-solid fa-trash"></i>
+                        </button>
+                    </div>
+                </td>
+            </tr>
+        `;
+    });
+}
+
+// 5. Enviar cada registro individual por WhatsApp
+function sendPettyCashWhatsApp(recordId) {
+    const r = (state.pettyCash || []).find(item => item.id === recordId);
+    if (!r) return alert('No se encontró el registro seleccionado.');
+
+    let msg = `=====================================\n`;
+    msg += `   *COMPROBANTE DE SALIDA / EGRESO*\n`;
+    msg += `=====================================\n\n`;
+    msg += `📌 *Tipo:* ${r.category}\n`;
+    msg += `📅 *Fecha y Hora:* ${r.date}\n`;
+    msg += `👤 *Beneficiario / Empleado:* ${r.beneficiary}\n`;
+    msg += `📝 *Concepto:* ${r.concept || 'Sin observación'}\n`;
+    msg += `💳 *Cuenta Descontada:* ${r.accountName}\n`;
+    msg += `💵 *Valor Entregado:* *${formatCOP(r.amount)}*\n\n`;
+    msg += `=====================================\n`;
+    msg += `_Registro generado en POS Master_`;
+
+    const encoded = encodeURIComponent(msg);
+    window.open(`https://api.whatsapp.com/send?text=${encoded}`, '_blank');
+}
+
+// 6. Eliminar registro con PIN de seguridad (1234) y devolver saldo a la cuenta
+function deletePettyCashRecord(recordId) {
+    if (!state.cashRegister || !state.cashRegister.isOpen) return alert('La caja está cerrada.');
+
+    const pin = prompt("Ingrese el código PIN de seguridad de 4 dígitos para eliminar este registro:");
+    if (pin === null) return;
+    if (pin.trim() !== "1234") return alert("❌ PIN incorrecto.");
+
+    const record = state.pettyCash.find(r => r.id === recordId);
+    if (!record) return;
+
+    if (confirm(`¿Eliminar este registro de ${formatCOP(record.amount)} y devolver el saldo a ${record.accountName}?`)) {
+        const account = state.accounts.find(a => a.id === record.accountId);
+        if (account) account.balance += Number(record.amount || 0);
+
+        state.pettyCash = state.pettyCash.filter(r => r.id !== recordId);
+        localStorage.setItem('pos_petty_cash', JSON.stringify(state.pettyCash));
+        saveData();
+        refreshAllUI();
+        renderPettyCash();
+    }
+}
+
+// Ejecutar renderizado inicial al cargar la página
+document.addEventListener('DOMContentLoaded', () => {
+    populatePettyCashAccounts();
+    renderPettyCash();
+});
+
+// 2. Hook automático al cambiar a la pestaña de Caja Menor y al actualizar selects
+(function hookPettyCashAccounts() {
+    if (typeof updateAccountSelects === 'function') {
+        const originalUpdateAccountSelects = updateAccountSelects;
+        updateAccountSelects = function () {
+            originalUpdateAccountSelects();
+            populatePettyCashAccounts();
+        };
+    }
+
+    if (typeof switchTab === 'function') {
+        const originalSwitchTab = switchTab;
+        switchTab = function (tab) {
+            originalSwitchTab(tab);
+            if (tab === 'pettycash') {
+                populatePettyCashAccounts();
+            }
+        };
+    }
+})();
 
         function openAccountModal(id = null) {
             document.getElementById('account-modal').classList.remove('hidden');
@@ -5019,9 +5423,9 @@ saveData();
                 <td class="p-3 font-semibold text-slate-800">${formatCOP(inv.total)}</td>
                 <td class="p-3 font-bold ${balance > 0 ? 'text-rose-600' : 'text-emerald-600'}">${formatCOP(balance)}</td>
                 <td class="p-3 text-right space-x-1">
-                    <button onclick="openInvoiceModal(${inv.id})" class="px-2.5 py-1 bg-blue-50 hover:bg-blue-100 text-blue-600 rounded-lg font-bold text-xs transition" title="Editar Factura">
-                        <i class="fa-solid fa-pen"></i>
-                    </button>
+                  <button onclick="openInvoiceModal(${inv.id})" class="px-2.5 py-1 bg-blue-50 hover:bg-blue-100 text-blue-600 rounded-lg font-bold text-xs transition" title="Editar Factura">
+    <i class="fa-solid fa-pen"></i>
+</button>
                     <button onclick="sendInvoiceToProviderWhatsApp(${inv.id})" class="px-2.5 py-1 bg-emerald-50 hover:bg-emerald-100 text-emerald-600 rounded-lg font-bold text-xs transition" title="WhatsApp">
                         <i class="fa-brands fa-whatsapp text-sm"></i>
                     </button>
@@ -5184,7 +5588,6 @@ function sendInvoiceToProviderWhatsApp(payableId) {
                 refreshAllUI();
             }
         }
-// 1. Abrir Modal de Factura de Compra (Edición o Nueva)
 function openInvoiceModal(editId = null) {
     if (!state.cashRegister.isOpen) return alert('La caja está cerrada. No se pueden realizar modificaciones.');
 
@@ -5198,51 +5601,46 @@ function openInvoiceModal(editId = null) {
 
     const existingSelect = document.getElementById('inv-item-existing');
     if (existingSelect) {
-        existingSelect.innerHTML = '<option value="">-- Seleccionar del Inventario --</option>';
+        existingSelect.innerHTML = '<option value="">-- Nuevo / Personalizado o del Inventario --</option>';
         state.products.forEach(p => {
-            existingSelect.innerHTML += `<option value="${p.id}">${p.name} - (Stock actual: ${p.stock}) - ${formatCOP(p.price)}</option>`;
+            existingSelect.innerHTML += `<option value="${p.id}">${p.name} (Stock: ${p.stock}) - ${formatCOP(p.price)}</option>`;
         });
     }
 
     if (editId) {
-        const inv = state.payables.find(p => p.id === parseInt(editId));
-        if (inv) {
-            document.getElementById('invoice-modal-title').innerText = `Editar Factura de Compra #${inv.num}`;
-            document.getElementById('inv-edit-id').value = inv.id;
-            document.getElementById('inv-num').value = inv.num;
-            if (providerSelect) providerSelect.value = inv.providerId;
-            document.getElementById('inv-paid').value = inv.paid || 0;
-            
-            if (inv.items && inv.items.length > 0) {
-                tempInvoiceItems = inv.items.map(i => {
-                    const prodMatch = state.products.find(p => p.name.trim().toLowerCase() === i.name.trim().toLowerCase());
-                    return {
-                        id: i.id || Date.now() + Math.random(),
-                        name: i.name,
-                        qty: i.qty || 1,
-                        cost: i.cost !== undefined ? i.cost : (i.price || 0),
-                        price: i.price !== undefined ? i.price : (i.cost || 0),
-                        currentStock: prodMatch ? prodMatch.stock : 'N/A'
-                    };
-                });
-            } else {
-                tempInvoiceItems = [{
-                    id: Date.now(),
-                    name: `Factura ${inv.num} (Detalle General)`,
-                    qty: 1,
-                    cost: inv.total,
-                    price: inv.total,
-                    currentStock: 'N/A'
-                }];
-            }
-document.getElementById('inv-credit-days').value = inv.creditDays !== undefined ? inv.creditDays : 30;
-            document.getElementById('inv-paid-container').classList.add('hidden');
-            document.getElementById('inv-account-container').classList.add('hidden');
-        }
+        const inv = state.payables.find(p => p.id === parseInt(editId, 10));
+        if (!inv) return alert('Factura no encontrada.');
+
+        document.getElementById('invoice-modal-title').innerText = `Editar Factura de Compra #${inv.num}`;
+        document.getElementById('inv-edit-id').value = inv.id;
+        document.getElementById('inv-num').value = inv.num || '';
+        if (providerSelect) providerSelect.value = inv.providerId || '';
+        document.getElementById('inv-credit-days').value = inv.creditDays !== undefined ? inv.creditDays : 30;
+        document.getElementById('inv-paid').value = inv.paid || 0;
+
+        tempInvoiceItems = (inv.items && inv.items.length > 0)
+            ? inv.items.map(i => ({
+                id: i.id || Date.now() + Math.random(),
+                name: i.name || 'Artículo',
+                qty: Math.max(1, parseInt(i.qty, 10) || 1),
+                cost: Number(i.cost !== undefined ? i.cost : (i.price || 0)) || 0,
+                price: Number(i.price !== undefined ? i.price : (i.cost || 0)) || 0
+            }))
+            : [{
+                id: Date.now(),
+                name: `Factura ${inv.num} (Detalle General)`,
+                qty: 1,
+                cost: Number(inv.total) || 0,
+                price: Number(inv.total) || 0
+            }];
+
+        document.getElementById('inv-paid-container').classList.add('hidden');
+        document.getElementById('inv-account-container').classList.add('hidden');
     } else {
         document.getElementById('invoice-modal-title').innerText = 'Nueva Factura de Compra';
         document.getElementById('inv-edit-id').value = '';
         document.getElementById('inv-num').value = '';
+        document.getElementById('inv-credit-days').value = 30;
         document.getElementById('inv-paid').value = 0;
         tempInvoiceItems = [];
 
@@ -5253,7 +5651,6 @@ document.getElementById('inv-credit-days').value = inv.creditDays !== undefined 
     renderInvoiceItemsTable();
     document.getElementById('invoice-modal').classList.remove('hidden');
 }
-
 // 2. Selección de un producto existente del inventario
 function onSelectExistingProductForInvoice() {
     const pId = document.getElementById('inv-item-existing').value;
@@ -5267,7 +5664,6 @@ function onSelectExistingProductForInvoice() {
     }
 }
 
-// 3. Renderizar la tabla de artículos con campos editables y stock
 function renderInvoiceItemsTable() {
     const tbody = document.getElementById('invoice-items-table-body');
     if (!tbody) return;
@@ -5275,35 +5671,31 @@ function renderInvoiceItemsTable() {
     let total = 0;
 
     if (tempInvoiceItems.length === 0) {
-        tbody.innerHTML = '<tr><td colspan="7" class="p-3 text-center text-slate-400">Sin artículos agregados a esta factura</td></tr>';
+        tbody.innerHTML = '<tr><td colspan="6" class="p-3 text-center text-slate-400">Sin artículos agregados a esta factura</td></tr>';
     } else {
         tempInvoiceItems.forEach((item, index) => {
-            const sub = item.qty * item.cost;
+            const sub = (Number(item.qty) || 0) * (Number(item.cost) || 0);
             total += sub;
 
-            const prodMatch = state.products.find(p => p.name.trim().toLowerCase() === item.name.trim().toLowerCase());
-            const currentStockDisplay = prodMatch ? prodMatch.stock : (item.currentStock || 'N/A');
-
             tbody.innerHTML += `
-                <tr class="hover:bg-slate-50 transition border-b border-slate-100">
-                    <td class="p-2 font-medium">
-                        <input type="text" value="${item.name}" onchange="updateInvoiceItemValue(${index}, 'name', this.value)" class="w-full px-2 py-1 border rounded text-xs font-semibold text-slate-800 bg-white">
+                <tr class="hover:bg-slate-50 transition">
+                    <td class="p-1.5">
+                        <input type="text" value="${item.name}" oninput="updateInvoiceItemValue(${index}, 'name', this.value)" class="w-full px-2 py-1 border rounded text-xs font-semibold text-slate-800 bg-white">
                     </td>
-                    <td class="p-2 text-center">
-                        <input type="number" min="1" value="${item.qty}" onchange="updateInvoiceItemValue(${index}, 'qty', this.value)" class="w-16 px-1.5 py-1 border rounded text-center font-bold text-xs">
+                    <td class="p-1.5 text-center">
+                        <input type="number" min="1" value="${item.qty}" oninput="updateInvoiceItemValue(${index}, 'qty', this.value)" class="w-16 px-1.5 py-1 border rounded text-center font-bold text-xs">
                     </td>
-                    <td class="p-2 text-center">
-                        <input type="number" min="0" value="${item.cost}" onchange="updateInvoiceItemValue(${index}, 'cost', this.value)" class="w-20 px-1.5 py-1 border rounded text-right font-bold text-xs">
+                    <td class="p-1.5 text-center">
+                        <input type="number" min="0" value="${item.cost}" oninput="updateInvoiceItemValue(${index}, 'cost', this.value)" class="w-20 px-1.5 py-1 border rounded text-right font-bold text-xs">
                     </td>
-                    <td class="p-2 text-center">
-                        <input type="number" min="0" value="${item.price}" onchange="updateInvoiceItemValue(${index}, 'price', this.value)" class="w-20 px-1.5 py-1 border rounded text-right font-bold text-xs">
+                    <td class="p-1.5 text-center">
+                        <input type="number" min="0" value="${item.price}" oninput="updateInvoiceItemValue(${index}, 'price', this.value)" class="w-20 px-1.5 py-1 border rounded text-right font-bold text-xs">
                     </td>
-                    <td class="p-2 text-center font-bold text-slate-700 text-xs">
-                        <span class="px-2 py-0.5 bg-slate-100 text-slate-800 rounded-md">${currentStockDisplay}</span>
-                    </td>
-                    <td class="p-2 text-right font-bold text-slate-900 text-xs">${formatCOP(sub)}</td>
-                    <td class="p-2 text-center">
-                        <button onclick="removeInvoiceItemRow(${index})" class="text-rose-500 hover:text-rose-700 p-1" title="Eliminar ítem"><i class="fa-solid fa-trash"></i></button>
+                    <td class="p-1.5 text-right font-bold text-slate-800 text-xs">${formatCOP(sub)}</td>
+                    <td class="p-1.5 text-center">
+                        <button onclick="removeInvoiceItemRow(${index})" type="button" class="text-rose-500 hover:text-rose-700 p-1" title="Eliminar artículo">
+                            <i class="fa-solid fa-trash"></i>
+                        </button>
                     </td>
                 </tr>
             `;
@@ -5313,14 +5705,13 @@ function renderInvoiceItemsTable() {
     document.getElementById('inv-total').value = total;
 }
 
-// 4. Actualizar valores en tiempo real
 function updateInvoiceItemValue(index, field, newValue) {
     if (!tempInvoiceItems[index]) return;
 
     if (field === 'name') {
-        tempInvoiceItems[index].name = newValue.trim() || 'Artículo';
+        tempInvoiceItems[index].name = newValue;
     } else if (field === 'qty') {
-        const val = parseInt(newValue);
+        const val = parseInt(newValue, 10);
         tempInvoiceItems[index].qty = (!isNaN(val) && val > 0) ? val : 1;
     } else if (field === 'cost') {
         const val = parseFloat(newValue);
@@ -5330,27 +5721,60 @@ function updateInvoiceItemValue(index, field, newValue) {
         tempInvoiceItems[index].price = (!isNaN(val) && val >= 0) ? val : 0;
     }
 
-    renderInvoiceItemsTable();
+    let total = 0;
+    tempInvoiceItems.forEach(item => {
+        total += (Number(item.qty) || 0) * (Number(item.cost) || 0);
+    });
+    document.getElementById('inv-total').value = total;
 }
-
-/// 3. Proceso de Factura de Compra (Suma estrictamente al stock solo al comprar)
 function saveInvoice() {
     if (!state.cashRegister.isOpen) return alert('La caja está cerrada. No se pueden realizar modificaciones.');
-    
+
+    const editId = document.getElementById('inv-edit-id').value;
     const invNum = document.getElementById('inv-num').value.trim();
-    const providerId = parseInt(document.getElementById('inv-provider').value);
+    const providerId = parseInt(document.getElementById('inv-provider').value, 10);
+    const creditDays = parseInt(document.getElementById('inv-credit-days').value, 10) || 30;
     const total = parseFloat(document.getElementById('inv-total').value) || 0;
     const initialPaid = parseFloat(document.getElementById('inv-paid').value) || 0;
-    const accountId = parseInt(document.getElementById('inv-account').value);
+    const accountId = parseInt(document.getElementById('inv-account').value, 10);
 
-    if (!invNum || isNaN(total) || total <= 0) return alert('Completa los datos principales de la factura.');
-    if (tempInvoiceItems.length === 0) return alert('Agrega al menos un artículo a la factura de compra.');
+    if (!invNum || isNaN(total) || total <= 0) return alert('Completa el número de factura y asegúrate de que el total sea mayor a 0.');
+    if (tempInvoiceItems.length === 0) return alert('Agrega al menos un artículo a la factura.');
+
+    const cleanItems = tempInvoiceItems.map(i => ({
+        id: i.id,
+        name: (i.name || 'Artículo').trim(),
+        qty: Math.max(1, parseInt(i.qty, 10) || 1),
+        cost: Number(i.cost) || 0,
+        price: Number(i.price) || 0
+    }));
 
     const provider = state.providers.find(p => p.id === providerId);
     const providerName = provider ? provider.name : 'General';
 
-    if (initialPaid > 0 && !accountId) return alert('Selecciona una cuenta de salida para el abono inicial.');
+    if (editId) {
+        const existingInvoice = state.payables.find(p => p.id === parseInt(editId, 10));
+        if (existingInvoice) {
+            updateInventoryFromEditedInvoice(existingInvoice.items, cleanItems);
 
+            existingInvoice.num = invNum;
+            existingInvoice.providerId = providerId;
+            existingInvoice.providerName = providerName;
+            existingInvoice.creditDays = creditDays;
+            existingInvoice.total = total;
+            existingInvoice.balance = Math.max(0, total - (existingInvoice.paid || 0));
+            existingInvoice.status = existingInvoice.balance <= 0 ? 'Pagada' : ((existingInvoice.paid || 0) > 0 ? 'Parcial' : 'Pendiente');
+            existingInvoice.items = cleanItems;
+
+            saveData();
+            closeInvoiceModal();
+            refreshAllUI();
+            alert('¡Factura de compra actualizada con éxito!');
+            return;
+        }
+    }
+
+    if (initialPaid > 0 && !accountId) return alert('Selecciona una cuenta de salida para el abono inicial.');
     if (initialPaid > 0) {
         const account = state.accounts.find(a => a.id === accountId);
         if (account) {
@@ -5359,54 +5783,48 @@ function saveInvoice() {
         }
     }
 
-    const balanceDue = total - initialPaid;
+    const balanceDue = Math.max(0, total - initialPaid);
     const status = balanceDue <= 0 ? 'Pagada' : (initialPaid > 0 ? 'Parcial' : 'Pendiente');
 
-    // 🟢 SUMA EXACTA AL INVENTARIO ÚNICAMENTE AL COMPRAR
-    tempInvoiceItems.forEach(item => {
-        let prod = state.products.find(p => p.name.trim().toLowerCase() === item.name.trim().toLowerCase());
-        
+    cleanItems.forEach(item => {
+        let prod = state.products.find(p => p.name.trim().toLowerCase() === item.name.toLowerCase());
         if (prod) {
-            prod.stock = (Number(prod.stock) || 0) + Number(item.qty);
-            if (prod.stockAlmacen !== undefined) {
-                prod.stockAlmacen += Number(item.qty);
-            }
-            if (item.price !== undefined && !isNaN(item.price) && item.price > 0) {
-                prod.price = Number(item.price);
-            }
+            prod.stock = (Number(prod.stock) || 0) + item.qty;
+            if (prod.stockAlmacen !== undefined) prod.stockAlmacen += item.qty;
+            if (item.price > 0) prod.price = item.price;
         } else {
             state.products.push({
                 id: Date.now() + Math.random(),
-                name: item.name.trim(),
+                name: item.name,
                 category: 'General',
                 barcode: '',
-                price: Number(item.price) || 0,
-                stock: Number(item.qty),
+                price: item.price,
+                stock: item.qty,
                 stockBodega: 0,
-                stockAlmacen: Number(item.qty)
+                stockAlmacen: item.qty
             });
         }
     });
 
-    const newPayable = {
+    state.payables.unshift({
         id: Date.now(),
         num: invNum,
         providerId: providerId,
         providerName: providerName,
+        creditDays: creditDays,
         date: new Date().toLocaleDateString(),
         total: total,
         paid: initialPaid,
         balance: balanceDue,
         status: status,
         paymentsHistory: initialPaid > 0 ? [{ date: new Date().toLocaleString(), amount: initialPaid, account: accountId }] : [],
-        items: [...tempInvoiceItems]
-    };
+        items: cleanItems
+    });
 
-    state.payables.unshift(newPayable);
     saveData();
     closeInvoiceModal();
     refreshAllUI();
-    alert('¡Factura de compra registrada y stock sincronizado correctamente en inventario y POS!');
+    alert('¡Factura de compra registrada correctamente!');
 }
         function closeInvoiceModal() {
             document.getElementById('invoice-modal').classList.add('hidden');
@@ -5914,6 +6332,8 @@ function openPayableHistoryModal(id) {
     closeClientModal();
     refreshAllUI();
 }
+
+
 
         function deleteClient(id) {
             if (confirm('¿Eliminar este cliente?')) {
@@ -8262,7 +8682,415 @@ function updateCartDelivery(value) {
     const totalEl = document.getElementById('cart-total');
     if (totalEl) totalEl.innerText = formatCOP(total);
 }
+// =========================================================================
+// MÓDULO CAJA MENOR, NÓMINAS Y COMISIONES
+// =========================================================================
+state.pettyCash = JSON.parse(localStorage.getItem('pos_petty_cash')) || [];
+
+if (typeof modulesInfo !== 'undefined') {
+    modulesInfo.pettycash = {
+        title: "Caja Menor, Nóminas y Comisiones",
+        icon: "fa-coins",
+        desc: "Registra gastos de caja menor, pagos de nómina y comisiones eligiendo la cuenta de origen para descontar el saldo automáticamente."
+    };
+}
+
+function updatePettyCashAccountSelect() {
+    const select = document.getElementById('pc-account');
+    if (!select) return;
+    const currentVal = select.value;
+    select.innerHTML = '';
+    (state.accounts || []).forEach(acc => {
+        select.innerHTML += `<option value="${acc.id}">${acc.name} (${acc.type}) - ${formatCOP(acc.balance)}</option>`;
+    });
+    if (currentVal) select.value = currentVal;
+}
+
+function registerPettyCashExpense() {
+    if (!state.cashRegister || !state.cashRegister.isOpen) {
+        return alert('La caja está cerrada. Ábrela antes de registrar salidas de dinero.');
+    }
+
+    const category = document.getElementById('pc-category').value;
+    const beneficiary = document.getElementById('pc-beneficiary').value.trim() || 'Beneficiario General';
+    const accountId = parseInt(document.getElementById('pc-account').value, 10);
+    const amount = parseFloat(document.getElementById('pc-amount').value);
+    const concept = document.getElementById('pc-concept').value.trim() || category;
+
+    if (!accountId) return alert('Selecciona una cuenta de origen.');
+    if (isNaN(amount) || amount <= 0) return alert('Ingresa un valor mayor a 0.');
+
+    const account = state.accounts.find(a => a.id === accountId);
+    if (!account) return alert('Cuenta no encontrada.');
+    if (Number(account.balance) < amount) {
+        return alert(`Saldo insuficiente en "${account.name}". Disponible: ${formatCOP(account.balance)}`);
+    }
+
+    // Descontar automáticamente del saldo de la cuenta elegida
+    account.balance = Number(account.balance) - amount;
+
+    const expenseRecord = {
+        id: Date.now(),
+        date: new Date().toLocaleString('es-CO'),
+        category: category,
+        beneficiary: beneficiary,
+        concept: concept,
+        accountId: account.id,
+        accountName: account.name,
+        amount: amount
+    };
+
+    state.pettyCash.unshift(expenseRecord);
+    localStorage.setItem('pos_petty_cash', JSON.stringify(state.pettyCash));
+
+    if (typeof saveData === 'function') saveData();
+    if (typeof refreshAllUI === 'function') refreshAllUI();
+    renderPettyCash();
+
+    document.getElementById('pc-beneficiary').value = '';
+    document.getElementById('pc-amount').value = '';
+    document.getElementById('pc-concept').value = '';
+
+    alert(`¡${category} registrada por ${formatCOP(amount)}!\nDescontado de: ${account.name}`);
+}
+
+function renderPettyCash() {
+    updatePettyCashAccountSelect();
+
+    const tbody = document.getElementById('pettycash-table-body');
+    const filter = document.getElementById('pc-filter-type')?.value || 'ALL';
+    const list = state.pettyCash || [];
+
+    const totalAll = list.reduce((sum, item) => sum + (Number(item.amount) || 0), 0);
+    const totalPayroll = list.filter(i => i.category === 'Nómina').reduce((sum, item) => sum + (Number(item.amount) || 0), 0);
+    const totalComm = list.filter(i => i.category === 'Comisión').reduce((sum, item) => sum + (Number(item.amount) || 0), 0);
+
+    const elAll = document.getElementById('pc-total-expenses');
+    const elPay = document.getElementById('pc-total-payroll');
+    const elCom = document.getElementById('pc-total-commissions');
+    if (elAll) elAll.innerText = formatCOP(totalAll);
+    if (elPay) elPay.innerText = formatCOP(totalPayroll);
+    if (elCom) elCom.innerText = formatCOP(totalComm);
+
+    if (!tbody) return;
+    tbody.innerHTML = '';
+
+    const filtered = list.filter(item => filter === 'ALL' || item.category === filter);
+    if (filtered.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="6" class="p-4 text-center text-slate-400">No hay registros en esta categoría.</td></tr>';
+        return;
+    }
+
+    filtered.forEach(item => {
+        let badgeClass = 'bg-amber-100 text-amber-800';
+        if (item.category === 'Nómina') badgeClass = 'bg-indigo-100 text-indigo-800';
+        if (item.category === 'Comisión') badgeClass = 'bg-emerald-100 text-emerald-800';
+
+        tbody.innerHTML += `
+            <tr class="hover:bg-slate-50 transition">
+                <td class="p-3 text-slate-500 text-xs">${item.date}</td>
+                <td class="p-3"><span class="px-2.5 py-1 rounded-full text-[11px] font-bold ${badgeClass}">${item.category}</span></td>
+                <td class="p-3">
+                    <div class="font-bold text-slate-800">${item.beneficiary}</div>
+                    <div class="text-xs text-slate-500">${item.concept}</div>
+                </td>
+                <td class="p-3 font-semibold text-slate-700">${item.accountName}</td>
+                <td class="p-3 text-right font-bold text-rose-600">-${formatCOP(item.amount)}</td>
+                <td class="p-3 text-center space-x-1">
+                    <button onclick="sharePettyCashWhatsApp(${item.id})" class="p-1.5 bg-emerald-50 hover:bg-emerald-100 text-emerald-600 rounded-lg text-xs" title="Comprobante WhatsApp">
+                        <i class="fa-brands fa-whatsapp text-sm"></i>
+                    </button>
+                    <button onclick="deletePettyCashRecord(${item.id})" class="p-1.5 bg-rose-50 hover:bg-rose-100 text-rose-600 rounded-lg text-xs" title="Eliminar y reintegrar saldo">
+                        <i class="fa-solid fa-trash"></i>
+                    </button>
+                </td>
+            </tr>
+        `;
+    });
+}
+
+function deletePettyCashRecord(id) {
+    if (!state.cashRegister || !state.cashRegister.isOpen) {
+        return alert('La caja está cerrada.');
+    }
+    const record = state.pettyCash.find(r => r.id === id);
+    if (!record) return;
+
+    if (!confirm(`¿Eliminar este registro de ${formatCOP(record.amount)} y devolver el saldo a "${record.accountName}"?`)) return;
+
+    const account = state.accounts.find(a => a.id === record.accountId) || state.accounts.find(a => a.name === record.accountName);
+    if (account) {
+        account.balance = Number(account.balance) + Number(record.amount);
+    }
+
+    state.pettyCash = state.pettyCash.filter(r => r.id !== id);
+    localStorage.setItem('pos_petty_cash', JSON.stringify(state.pettyCash));
+
+    if (typeof saveData === 'function') saveData();
+    if (typeof refreshAllUI === 'function') refreshAllUI();
+    renderPettyCash();
+}
+
+function sharePettyCashWhatsApp(id) {
+    const item = (state.pettyCash || []).find(r => r.id === id);
+    if (!item) return;
+
+    let msg = `🧾 *COMPROBANTE DE EGRESO (${item.category.toUpperCase()})*\n`;
+    msg += `📅 *Fecha:* ${item.date}\n`;
+    msg += `👤 *Beneficiario:* ${item.beneficiary}\n`;
+    msg += `📝 *Concepto:* ${item.concept}\n`;
+    msg += `💳 *Cuenta:* ${item.accountName}\n`;
+    msg += `💸 *Valor:* *${formatCOP(item.amount)}*\n`;
+
+    window.open(`https://api.whatsapp.com/send?text=${encodeURIComponent(msg)}`, '_blank');
+}
+const titles = {
+    pos: 'Terminal de Venta (POS)',
+    inventory: 'Gestión de Inventario',
+    cash: 'Control de Caja',
+    accounts: 'Bancos y Efectivo',
+    payables: 'Cuentas por Pagar',
+    clients: 'Clientes y Créditos',
+    statistics: 'Estadísticas Profesionales',
+    reports: 'Reportes y Estadísticas',
+    billing: 'Módulo de Facturación General',
+    bodega: 'Módulo de Bodega de Perfumes',
+    pettycash: 'Caja Menor / Nómina / Comisiones'
+};
+// ====================================================
+// CAJA MENOR / NÓMINA / COMISIONES (100% FUNCIONAL)
+// ====================================================
+
+state.pettyCash = JSON.parse(localStorage.getItem('pos_petty_cash')) || [];
+
+function populatePettyCashAccounts() {
+    const select = document.getElementById('pc-account');
+    if (!select || !Array.isArray(state.accounts)) return;
+
+    const currentVal = select.value;
+    select.innerHTML = '';
+
+    state.accounts.forEach(acc => {
+        const option = document.createElement('option');
+        option.value = acc.id;
+        option.textContent = `${acc.name} (${acc.type}) - ${formatCOP(acc.balance)}`;
+        select.appendChild(option);
+    });
+
+    if (currentVal && state.accounts.some(a => String(a.id) === String(currentVal))) {
+        select.value = currentVal;
+    }
+}
+
+function registerPettyCashExpense() {
+    if (!state.cashRegister || !state.cashRegister.isOpen) {
+        return alert('La caja está cerrada. Ábrela antes de registrar salidas.');
+    }
+
+    const category = document.getElementById('pc-category')?.value || 'Caja Menor';
+    const beneficiary = document.getElementById('pc-beneficiary')?.value.trim() || '';
+    const accountId = parseInt(document.getElementById('pc-account')?.value, 10);
+    const amount = parseFloat(document.getElementById('pc-amount')?.value);
+    const concept = document.getElementById('pc-concept')?.value.trim() || '';
+
+    if (!beneficiary) {
+        return alert('Ingresa el empleado o beneficiario.');
+    }
+    if (isNaN(accountId)) {
+        return alert('Selecciona una cuenta de origen válida.');
+    }
+    if (isNaN(amount) || amount <= 0) {
+        return alert('Ingresa un valor mayor a 0 para descontar.');
+    }
+    if (!concept) {
+        return alert('Ingresa el concepto u observación del gasto.');
+    }
+
+    const account = state.accounts.find(a => a.id === accountId);
+    if (!account) {
+        return alert('No se encontró la cuenta seleccionada.');
+    }
+
+    const currentBalance = Number(account.balance) || 0;
+    if (amount > currentBalance) {
+        return alert(`Saldo insuficiente en "${account.name}". Disponible: ${formatCOP(currentBalance)}`);
+    }
+
+    // 1. Descontar saldo de la cuenta seleccionada
+    account.balance = currentBalance - amount;
+
+    // 2. Registrar movimiento en Caja Menor
+    const entry = {
+        id: Date.now(),
+        timestamp: Date.now(),
+        date: new Date().toLocaleString('es-CO'),
+        category,
+        beneficiary,
+        concept,
+        accountId: account.id,
+        accountName: account.name,
+        amount
+    };
+
+    if (!Array.isArray(state.pettyCash)) state.pettyCash = [];
+    state.pettyCash.unshift(entry);
+
+    // 3. Persistir en localStorage y Firestore
+    localStorage.setItem('pos_petty_cash', JSON.stringify(state.pettyCash));
+    if (typeof saveData === 'function') {
+        saveData();
+    }
+
+    // 4. Limpiar campos y refrescar interfaz
+    document.getElementById('pc-beneficiary').value = '';
+    document.getElementById('pc-amount').value = '';
+    document.getElementById('pc-concept').value = '';
+
+    populatePettyCashAccounts();
+    renderPettyCash();
+    if (typeof renderAccounts === 'function') renderAccounts();
+
+    alert(`¡Salida registrada! Se descontaron ${formatCOP(amount)} de "${account.name}".`);
+}
+
+function renderPettyCash() {
+    if (!Array.isArray(state.pettyCash)) {
+        state.pettyCash = JSON.parse(localStorage.getItem('pos_petty_cash')) || [];
+    }
+
+    const totalExpenses = state.pettyCash
+        .filter(item => item.category === 'Caja Menor')
+        .reduce((sum, item) => sum + (Number(item.amount) || 0), 0);
+
+    const totalPayroll = state.pettyCash
+        .filter(item => item.category === 'Nómina')
+        .reduce((sum, item) => sum + (Number(item.amount) || 0), 0);
+
+    const totalCommissions = state.pettyCash
+        .filter(item => item.category === 'Comisión')
+        .reduce((sum, item) => sum + (Number(item.amount) || 0), 0);
+
+    const elExpenses = document.getElementById('pc-total-expenses');
+    const elPayroll = document.getElementById('pc-total-payroll');
+    const elCommissions = document.getElementById('pc-total-commissions');
+
+    if (elExpenses) elExpenses.textContent = formatCOP(totalExpenses);
+    if (elPayroll) elPayroll.textContent = formatCOP(totalPayroll);
+    if (elCommissions) elCommissions.textContent = formatCOP(totalCommissions);
+
+    const tbody = document.getElementById('pettycash-table-body');
+    if (!tbody) return;
+
+    const filterType = document.getElementById('pc-filter-type')?.value || 'ALL';
+    const filtered = filterType === 'ALL'
+        ? state.pettyCash
+        : state.pettyCash.filter(item => item.category === filterType);
+
+    tbody.innerHTML = '';
+
+    if (filtered.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="6" class="p-4 text-center text-slate-400">No hay registros en esta categoría.</td></tr>';
+        return;
+    }
+
+    const badgeColors = {
+        'Caja Menor': 'bg-amber-100 text-amber-800',
+        'Nómina': 'bg-indigo-100 text-indigo-800',
+        'Comisión': 'bg-emerald-100 text-emerald-800'
+    };
+
+    filtered.forEach(item => {
+        const badgeClass = badgeColors[item.category] || 'bg-slate-100 text-slate-700';
+        tbody.innerHTML += `
+            <tr class="hover:bg-slate-50 transition">
+                <td class="p-3 text-slate-500 text-xs">${item.date}</td>
+                <td class="p-3">
+                    <span class="px-2.5 py-1 rounded-full text-xs font-bold ${badgeClass}">${item.category}</span>
+                </td>
+                <td class="p-3">
+                    <div class="font-bold text-slate-800">${item.beneficiary}</div>
+                    <div class="text-xs text-slate-500">${item.concept}</div>
+                </td>
+                <td class="p-3 font-medium text-slate-700">${item.accountName}</td>
+                <td class="p-3 text-right font-bold text-rose-600">-${formatCOP(item.amount)}</td>
+                <td class="p-3 text-center">
+                    <button onclick="deletePettyCashEntry(${item.id})" class="p-1.5 bg-rose-50 hover:bg-rose-100 text-rose-600 rounded-lg text-xs transition" title="Eliminar y reintegrar saldo">
+                        <i class="fa-solid fa-trash"></i>
+                    </button>
+                </td>
+            </tr>
+        `;
+    });
+}
+
+function deletePettyCashEntry(entryId) {
+    if (!state.cashRegister || !state.cashRegister.isOpen) {
+        return alert('La caja está cerrada.');
+    }
+
+    const pin = prompt('Ingrese el PIN de seguridad de 4 dígitos para eliminar este registro:');
+    if (pin === null) return;
+    if (pin.trim() !== '1234') {
+        return alert('❌ PIN incorrecto.');
+    }
+
+    const index = state.pettyCash.findIndex(item => item.id === entryId);
+    if (index === -1) return;
+
+    const entry = state.pettyCash[index];
+    if (!confirm(`¿Eliminar el registro de ${entry.beneficiary} por ${formatCOP(entry.amount)} y devolver el saldo a "${entry.accountName}"?`)) {
+        return;
+    }
+
+    const account = state.accounts.find(a => a.id === entry.accountId) ||
+        state.accounts.find(a => a.name === entry.accountName);
+    if (account) {
+        account.balance = (Number(account.balance) || 0) + (Number(entry.amount) || 0);
+    }
+
+    state.pettyCash.splice(index, 1);
+    localStorage.setItem('pos_petty_cash', JSON.stringify(state.pettyCash));
+
+    if (typeof saveData === 'function') {
+        saveData();
+    }
+
+    populatePettyCashAccounts();
+    renderPettyCash();
+    if (typeof renderAccounts === 'function') renderAccounts();
+}
+
+// Integración automática al cambiar de pestaña o refrescar la interfaz
+(function initPettyCashHook() {
+    if (typeof switchTab === 'function') {
+        const prevSwitchTab = switchTab;
+        switchTab = function (tab) {
+            prevSwitchTab(tab);
+            if (tab === 'pettycash') {
+                populatePettyCashAccounts();
+                renderPettyCash();
+            }
+        };
+    }
+
+    if (typeof refreshAllUI === 'function') {
+        const prevRefreshAllUI = refreshAllUI;
+        refreshAllUI = function () {
+            prevRefreshAllUI();
+            populatePettyCashAccounts();
+            renderPettyCash();
+        };
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+        populatePettyCashAccounts();
+        renderPettyCash();
+    });
+})();
+
  </script>
+
+ 
  <!-- MODAL DETALLE DE FACTURAS DE CRÉDITO POR CLIENTE -->
 <div id="client-credit-details-modal" class="fixed inset-0 bg-slate-900/60 hidden flex items-center justify-center p-4 z-50 backdrop-blur-sm">
     <div class="bg-white dark:bg-slate-900 rounded-2xl max-w-3xl w-full p-6 space-y-4 shadow-2xl border border-slate-200 dark:border-slate-800 max-h-[90vh] flex flex-col">
