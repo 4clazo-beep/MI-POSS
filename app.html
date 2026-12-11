@@ -9087,7 +9087,178 @@ function deletePettyCashEntry(entryId) {
         renderPettyCash();
     });
 })();
+// Asegurar inicialización de state.pettyCash
+state.pettyCash = state.pettyCash || JSON.parse(localStorage.getItem('pos_petty_cash')) || [];
 
+// Mezclar registros de Caja Menor por ID único sin perder ninguno
+function mergePettyCashRecords(localList = [], cloudList = []) {
+    const map = new Map();
+    [...localList, ...cloudList].forEach(item => {
+        if (item && item.id !== undefined) {
+            map.set(item.id, item);
+        }
+    });
+    return Array.from(map.values()).sort((a, b) => (b.id || 0) - (a.id || 0));
+}
+
+// 1. Incluir pettyCash directamente en saveData()
+const _baseSaveDataPettyCash = saveData;
+saveData = async function () {
+    state.pettyCash = mergePettyCashRecords(
+        state.pettyCash,
+        JSON.parse(localStorage.getItem('pos_petty_cash')) || []
+    );
+    localStorage.setItem('pos_petty_cash', JSON.stringify(state.pettyCash));
+
+    await _baseSaveDataPettyCash();
+
+    try {
+        await db.collection("pos_database").doc("main_data").set({
+            pettyCash: state.pettyCash
+        }, { merge: true });
+    } catch (err) {
+        console.error("Error guardando pettyCash en Firestore:", err);
+    }
+};
+
+// 2. Escuchar cambios de pettyCash en tiempo real en PC y Celular
+const _baseListenRealtimePettyCash = listenRealtimeDatabase;
+listenRealtimeDatabase = function () {
+    _baseListenRealtimePettyCash();
+
+    db.collection("pos_database").doc("main_data").onSnapshot((doc) => {
+        if (!doc.exists) return;
+        const cloudData = doc.data();
+        if (Array.isArray(cloudData.pettyCash)) {
+            const currentLocal = JSON.parse(localStorage.getItem('pos_petty_cash')) || state.pettyCash || [];
+            const merged = mergePettyCashRecords(currentLocal, cloudData.pettyCash);
+
+            state.pettyCash = merged;
+            localStorage.setItem('pos_petty_cash', JSON.stringify(merged));
+
+            if (typeof renderPettyCash === 'function') {
+                renderPettyCash();
+            }
+        }
+    }, (err) => {
+        console.error("Error escuchando pettyCash en tiempo real:", err);
+    });
+};
+// =========================================================================
+// ACCIÓN COMPARTIR POR WHATSAPP - HISTORIAL CAJA MENOR / NÓMINA / COMISIONES
+// =========================================================================
+
+if (!state.pettyCash) {
+    state.pettyCash = JSON.parse(localStorage.getItem('pos_petty_cash')) || [];
+}
+
+function renderPettyCash() {
+    const tbody = document.getElementById('pettycash-table-body');
+    if (!tbody) return;
+
+    if (!Array.isArray(state.pettyCash)) {
+        state.pettyCash = JSON.parse(localStorage.getItem('pos_petty_cash')) || [];
+    }
+
+    const totalGastos = state.pettyCash
+        .filter(r => r.category === 'Caja Menor')
+        .reduce((sum, r) => sum + Number(r.amount || 0), 0);
+    const totalNomina = state.pettyCash
+        .filter(r => r.category === 'Nómina')
+        .reduce((sum, r) => sum + Number(r.amount || 0), 0);
+    const totalComisiones = state.pettyCash
+        .filter(r => r.category === 'Comisión')
+        .reduce((sum, r) => sum + Number(r.amount || 0), 0);
+
+    const elGastos = document.getElementById('pc-total-expenses');
+    const elNomina = document.getElementById('pc-total-payroll');
+    const elComisiones = document.getElementById('pc-total-commissions');
+    if (elGastos) elGastos.innerText = formatCOP(totalGastos);
+    if (elNomina) elNomina.innerText = formatCOP(totalNomina);
+    if (elComisiones) elComisiones.innerText = formatCOP(totalComisiones);
+
+    const filterType = document.getElementById('pc-filter-type')?.value || 'ALL';
+    const filtered = state.pettyCash.filter(r => filterType === 'ALL' || r.category === filterType);
+
+    tbody.innerHTML = '';
+    if (filtered.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="6" class="p-4 text-center text-slate-400">No hay registros en el historial.</td></tr>';
+        return;
+    }
+
+    filtered.forEach(r => {
+        let badgeColor = 'bg-amber-100 text-amber-800';
+        if (r.category === 'Nómina') badgeColor = 'bg-indigo-100 text-indigo-800';
+        if (r.category === 'Comisión') badgeColor = 'bg-emerald-100 text-emerald-800';
+
+        tbody.innerHTML += `
+            <tr class="hover:bg-slate-50 transition border-b border-slate-100">
+                <td class="p-3 text-slate-500 text-xs">${r.date}</td>
+                <td class="p-3">
+                    <span class="px-2.5 py-1 rounded-full text-xs font-bold ${badgeColor}">${r.category}</span>
+                </td>
+                <td class="p-3">
+                    <div class="font-bold text-slate-800">${r.beneficiary}</div>
+                    <div class="text-xs text-slate-500">${r.concept || ''}</div>
+                </td>
+                <td class="p-3 font-medium text-slate-700">${r.accountName}</td>
+                <td class="p-3 text-right font-bold text-rose-600">-${formatCOP(r.amount)}</td>
+                <td class="p-3 text-center">
+                    <div class="flex items-center justify-center gap-1.5">
+                        <button onclick="sendPettyCashWhatsApp(${r.id})" class="px-2.5 py-1.5 bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 rounded-xl text-xs font-bold transition flex items-center gap-1" title="Compartir registro por WhatsApp">
+                            <i class="fa-brands fa-whatsapp text-sm"></i> WhatsApp
+                        </button>
+                        <button onclick="deletePettyCashRecord(${r.id})" class="p-1.5 bg-rose-50 hover:bg-rose-100 text-rose-600 rounded-xl text-xs" title="Eliminar registro">
+                            <i class="fa-solid fa-trash"></i>
+                        </button>
+                    </div>
+                </td>
+            </tr>
+        `;
+    });
+}
+
+function sendPettyCashWhatsApp(recordId) {
+    const r = (state.pettyCash || []).find(item => item.id === recordId);
+    if (!r) return alert('No se encontró el registro seleccionado.');
+
+    let msg = `=====================================\n`;
+    msg += `   *COMPROBANTE DE SALIDA / EGRESO*\n`;
+    msg += `=====================================\n\n`;
+    msg += `📌 *Tipo:* ${r.category}\n`;
+    msg += `📅 *Fecha y Hora:* ${r.date}\n`;
+    msg += `👤 *Beneficiario / Empleado:* ${r.beneficiary}\n`;
+    msg += `📝 *Concepto:* ${r.concept || 'Sin observación'}\n`;
+    msg += `💳 *Cuenta Descontada:* ${r.accountName}\n`;
+    msg += `💵 *Valor Entregado:* *${formatCOP(r.amount)}*\n\n`;
+    msg += `=====================================\n`;
+    msg += `_Comprobante emitido por POS Master_`;
+
+    const encoded = encodeURIComponent(msg);
+    window.open(`https://api.whatsapp.com/send?text=${encoded}`, '_blank');
+}
+
+function deletePettyCashRecord(recordId) {
+    if (!state.cashRegister || !state.cashRegister.isOpen) return alert('La caja está cerrada.');
+
+    const pin = prompt("Ingrese el código PIN de seguridad de 4 dígitos para eliminar este registro:");
+    if (pin === null) return;
+    if (pin.trim() !== "1234") return alert("❌ Código PIN incorrecto.");
+
+    const record = state.pettyCash.find(r => r.id === recordId);
+    if (!record) return;
+
+    if (confirm(`¿Eliminar este registro de ${formatCOP(record.amount)} y devolver el saldo a ${record.accountName}?`)) {
+        const account = state.accounts.find(a => a.id === record.accountId);
+        if (account) account.balance += Number(record.amount || 0);
+
+        state.pettyCash = state.pettyCash.filter(r => r.id !== recordId);
+        localStorage.setItem('pos_petty_cash', JSON.stringify(state.pettyCash));
+        saveData();
+        refreshAllUI();
+        renderPettyCash();
+    }
+}
  </script>
 
  
