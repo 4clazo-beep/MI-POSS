@@ -8568,41 +8568,60 @@ function updateCartDiscount(val) {
     activeCart.discount = parseFloat(val) || 0;
     renderCart();
 }
-// --- SISTEMA DE ALERTAS DE STOCK BAJO ---
+const LOW_STOCK_WEEKLY_KEY = 'pos_low_stock_last_monday_shown';
 
-// 1. Añadir umbral de stock bajo por defecto a los productos si no lo tienen
-function checkLowStockAlerts() {
-    if (!state.products || state.products.length === 0) return;
+// Devuelve la clave YYYY-MM-DD del lunes de la semana actual (00:00:00 hora local)
+function getCurrentWeekMondayKey(refDate = new Date()) {
+    const d = new Date(refDate.getFullYear(), refDate.getMonth(), refDate.getDate());
+    const day = d.getDay(); // 0 = domingo, 1 = lunes, ..., 6 = sábado
+    const diffToMonday = day === 0 ? -6 : 1 - day;
+    d.setDate(d.getDate() + diffToMonday);
 
-    let lowStockProducts = [];
+    const yyyy = d.getFullYear();
+    const mm = String(d.getMonth() + 1).padStart(2, '0');
+    const dd = String(d.getDate()).padStart(2, '0');
+    return `${yyyy}-${mm}-${dd}`;
+}
 
-    state.products.forEach(p => {
-        // Si el usuario no ha definido un límite, por defecto se activa si tiene 5 o menos unidades
-        const minStock = p.minStock !== undefined ? p.minStock : 5;
-        const currentStock = p.stock !== undefined ? p.stock : (p.stockBodega || 0);
+function shouldShowWeeklyLowStockBanner(now = new Date()) {
+    // Solo días lunes (1)
+    if (now.getDay() !== 1) return false;
 
-        if (currentStock <= minStock) {
-            lowStockProducts.push({
-                name: p.name,
-                stock: currentStock,
-                minStock: minStock
-            });
-        }
-    });
+    const currentMondayKey = getCurrentWeekMondayKey(now);
+    const lastShownMondayKey = localStorage.getItem(LOW_STOCK_WEEKLY_KEY);
 
-    // Si hay productos con stock bajo, mostrar alerta visual y notificación push del navegador
-    if (lowStockProducts.length > 0) {
-        showStockNotificationBanner(lowStockProducts);
-        
-        // Si el navegador soporta Notificaciones y el usuario dio permisos
-        if ("Notification" in window && Notification.permission === "granted") {
-            new Notification("⚠️ Alerta de Stock Bajo", {
-                body: `Tienes ${lowStockProducts.length} producto(s) por debajo del stock mínimo establecido.`,
-                icon: "https://cdn-icons-png.flaticon.com/512/565/565547.png"
-            });
-        }
+    return lastShownMondayKey !== currentMondayKey;
+}
+
+function markWeeklyLowStockBannerShown(now = new Date()) {
+    localStorage.setItem(LOW_STOCK_WEEKLY_KEY, getCurrentWeekMondayKey(now));
+}
+
+function checkAndShowLowStockBanner(threshold = 3, force = false) {
+    const banner = document.getElementById('low-stock-global-banner');
+    if (!banner) return;
+
+    const lowStockProducts = (state.products || []).filter(p => Number(p.stock ?? 0) <= threshold);
+    if (lowStockProducts.length === 0) {
+        banner.classList.add('hidden');
+        return;
+    }
+
+    const now = new Date();
+    if (!force && !shouldShowWeeklyLowStockBanner(now)) {
+        banner.classList.add('hidden');
+        return;
+    }
+
+    banner.classList.remove('hidden', 'fade-out');
+    banner.style.opacity = '1';
+    banner.style.transform = 'translateY(0)';
+
+    if (!force) {
+        markWeeklyLowStockBannerShown(now);
     }
 }
+
 
 // 2. Banner visual flotante dentro de la aplicación
 function showStockNotificationBanner(products) {
