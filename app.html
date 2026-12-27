@@ -2759,6 +2759,8 @@ function sendClientCreditReminderWhatsApp(clientId) {
                 <i class="fa-solid fa-xmark"></i>
             </button>
         </div>
+        
+        
 
         <div class="overflow-x-auto border rounded-xl">
             <table class="w-full text-left border-collapse min-w-[680px] text-xs md:text-sm">
@@ -2778,6 +2780,40 @@ function sendClientCreditReminderWhatsApp(clientId) {
         </div>
     </div>
 </div>
+<!-- MODAL DE DETALLE DE FACTURAS PENDIENTES POR PROVEEDOR -->
+<div id="provider-payables-details-modal" class="fixed inset-0 bg-slate-900/50 hidden flex items-center justify-center p-4 z-50">
+    <div class="bg-white dark:bg-slate-900 rounded-2xl max-w-4xl w-full p-6 space-y-4 max-h-[90vh] overflow-y-auto shadow-2xl border border-slate-100 dark:border-slate-800">
+        <div class="flex justify-between items-center border-b border-slate-100 dark:border-slate-800 pb-3">
+            <div>
+                <h3 class="text-lg font-bold text-slate-800 dark:text-white">
+                    Facturas Pendientes — <span id="ppd-provider-name" class="text-emerald-600"></span>
+                </h3>
+                <p class="text-xs text-slate-500">Deuda total pendiente: <strong id="ppd-total-debt" class="text-rose-600"></strong></p>
+            </div>
+            <button onclick="document.getElementById('provider-payables-details-modal').classList.add('hidden')" class="text-slate-400 hover:text-rose-500 text-lg">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+        </div>
+
+        <div class="overflow-x-auto border rounded-xl">
+            <table class="w-full text-left border-collapse min-w-[680px] text-xs md:text-sm">
+                <thead>
+                    <tr class="bg-slate-50 dark:bg-slate-800 border-b text-slate-500 text-xs font-bold uppercase">
+                        <th class="p-3">Factura</th>
+                        <th class="p-3">Fecha</th>
+                        <th class="p-3 text-right">Saldo Pendiente</th>
+                        <th class="p-3 text-center">Días</th>
+                        <th class="p-3 text-center">Plazo</th>
+                        <th class="p-3 text-center">Estado</th>
+                        <th class="p-3 text-right">Acción</th>
+                    </tr>
+                </thead>
+                <tbody id="ppd-invoices-body" class="divide-y divide-slate-100 dark:divide-slate-800"></tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
     <!-- MODAL PARA HISTORIAL Y ABONOS DE CUENTAS POR PAGAR (PROVEEDORES) -->
     <div id="payable-history-modal" class="fixed inset-0 bg-slate-900/50 hidden flex items-center justify-center p-4 z-50">
         <div class="bg-white rounded-2xl max-w-lg w-full p-6 space-y-4 max-h-[90vh] overflow-y-auto">
@@ -2785,7 +2821,7 @@ function sendClientCreditReminderWhatsApp(clientId) {
                 <h3 id="payable-modal-title" class="text-lg font-bold text-slate-800">Historial & Abonos Factura</h3>
                 <span id="payable-modal-status" class="px-2.5 py-1 rounded-full text-xs font-bold"></span>
             </div>
-
+    
             <input type="hidden" id="payable-inv-id">
 
             <div class="grid grid-cols-2 gap-3 bg-slate-50 p-3 rounded-xl border text-sm">
@@ -5521,8 +5557,7 @@ function updatePayableCreditDays(payableId, newDays) {
         renderPayables();
     }
 }
-    // NUEVA FUNCIÓN PARA RENDERIZAR TARJETAS PROFESIONALES DE PROVEEDORES
-function renderProviderCards() {
+   function renderProviderCards() {
     const grid = document.getElementById('provider-cards-grid');
     if (!grid) return;
     grid.innerHTML = '';
@@ -5533,13 +5568,19 @@ function renderProviderCards() {
     }
 
     state.providers.forEach(prov => {
-        // Calcular la suma total de las facturas pendientes de este proveedor
         const providerInvoices = state.payables.filter(inv => inv.providerId === prov.id);
-        const totalDebt = providerInvoices.reduce((sum, inv) => sum + (inv.total - (inv.paid || 0)), 0);
-        const invoiceCount = providerInvoices.length;
+        const pendingInvoices = providerInvoices.filter(inv => {
+            const balance = inv.balance !== undefined ? Number(inv.balance) : (Number(inv.total || 0) - Number(inv.paid || 0));
+            return balance > 0;
+        });
+        const totalDebt = pendingInvoices.reduce((sum, inv) => {
+            const balance = inv.balance !== undefined ? Number(inv.balance) : (Number(inv.total || 0) - Number(inv.paid || 0));
+            return sum + balance;
+        }, 0);
+        const invoiceCount = pendingInvoices.length;
 
         grid.innerHTML += `
-            <div class="bg-white dark:bg-slate-800 p-4 md:p-5 rounded-2xl shadow-sm border border-slate-100 dark:border-slate-700 flex flex-col justify-between hover:shadow-md transition">
+            <div onclick="openProviderPayablesDetails(${prov.id})" class="cursor-pointer bg-white dark:bg-slate-800 p-4 md:p-5 rounded-2xl shadow-sm border border-slate-100 dark:border-slate-700 flex flex-col justify-between hover:shadow-md hover:border-emerald-300 transition active:scale-[0.99]">
                 <div class="flex justify-between items-start">
                     <div>
                         <span class="text-[10px] font-bold text-emerald-600 uppercase tracking-wider">Proveedor</span>
@@ -5558,13 +5599,98 @@ function renderProviderCards() {
                         </div>
                     </div>
                     <span class="text-[11px] font-semibold bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300 px-2.5 py-1 rounded-lg">
-                        ${invoiceCount} ${invoiceCount === 1 ? 'factura' : 'facturas'}
+                        ${invoiceCount} ${invoiceCount === 1 ? 'pendiente' : 'pendientes'}
                     </span>
                 </div>
             </div>
         `;
     });
 }
+function openProviderPayablesDetails(providerId) {
+    const provider = state.providers.find(p => p.id === providerId);
+    if (!provider) return;
+
+    const modal = document.getElementById('provider-payables-details-modal');
+    const nameEl = document.getElementById('ppd-provider-name');
+    const debtEl = document.getElementById('ppd-total-debt');
+    const tbody = document.getElementById('ppd-invoices-body');
+
+    if (!modal || !nameEl || !debtEl || !tbody) return;
+
+    const pendingInvoices = (state.payables || []).filter(inv => {
+        const balance = inv.balance !== undefined ? Number(inv.balance) : (Number(inv.total || 0) - Number(inv.paid || 0));
+        return inv.providerId === providerId && balance > 0;
+    });
+
+    const totalDebt = pendingInvoices.reduce((sum, inv) => {
+        const balance = inv.balance !== undefined ? Number(inv.balance) : (Number(inv.total || 0) - Number(inv.paid || 0));
+        return sum + balance;
+    }, 0);
+
+    nameEl.innerText = provider.name;
+    debtEl.innerText = formatCOP(totalDebt);
+    tbody.innerHTML = '';
+
+    if (pendingInvoices.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="7" class="p-6 text-center text-slate-400 font-medium">Este proveedor no tiene facturas pendientes por pagar.</td></tr>';
+        modal.classList.remove('hidden');
+        return;
+    }
+
+    const today = new Date();
+    const todayStart = new Date(today.getFullYear(), today.getMonth(), today.getDate());
+
+    pendingInvoices.forEach(inv => {
+        const balance = inv.balance !== undefined ? Number(inv.balance) : (Number(inv.total || 0) - Number(inv.paid || 0));
+        const creditDays = parseInt(inv.creditDays) || 30;
+
+        let daysElapsed = 0;
+        if (inv.date) {
+            const datePart = inv.date.split(',')[0].trim();
+            const parts = datePart.includes('/') ? datePart.split('/') : datePart.split('-');
+            let issueDate;
+            if (parts.length === 3) {
+                issueDate = parts[0].length === 4
+                    ? new Date(parts[0], parts[1] - 1, parts[2])
+                    : new Date(parts[2], parts[1] - 1, parts[0]);
+            }
+            if (issueDate && !isNaN(issueDate.getTime())) {
+                const issueStart = new Date(issueDate.getFullYear(), issueDate.getMonth(), issueDate.getDate());
+                daysElapsed = Math.max(0, Math.floor((todayStart - issueStart) / (1000 * 60 * 60 * 24)));
+            }
+        }
+
+        const diffDays = creditDays - daysElapsed;
+        let statusBadge = `<span class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-emerald-100 text-emerald-700">Al día (${diffDays}d)</span>`;
+        if (diffDays < 0) {
+            statusBadge = `<span class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-rose-100 text-rose-700 border border-rose-300">VENCIDA (${Math.abs(diffDays)}d)</span>`;
+        } else if (diffDays === 0) {
+            statusBadge = `<span class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-amber-100 text-amber-800 border border-amber-300">VENCE HOY</span>`;
+        }
+
+        tbody.innerHTML += `
+            <tr class="hover:bg-slate-50 dark:hover:bg-slate-800/50 transition ${diffDays < 0 ? 'bg-rose-50/40' : ''}">
+                <td class="p-3 font-bold text-slate-800 dark:text-white">${inv.num}</td>
+                <td class="p-3 text-slate-500">${inv.date}</td>
+                <td class="p-3 text-right font-bold text-rose-600">${formatCOP(balance)}</td>
+                <td class="p-3 text-center font-semibold text-slate-700 dark:text-slate-300">${daysElapsed} d</td>
+                <td class="p-3 text-center font-semibold text-slate-700 dark:text-slate-300">${creditDays} d</td>
+                <td class="p-3 text-center">${statusBadge}</td>
+                <td class="p-3 text-right space-x-1 whitespace-nowrap">
+                    <button onclick="openPayableHistoryModal(${inv.id})" class="px-2.5 py-1 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg font-bold text-xs transition">
+                        <i class="fa-solid fa-hand-holding-dollar mr-1"></i> Abonar
+                    </button>
+                    <button onclick="openInvoiceModal(${inv.id})" class="px-2 py-1 bg-blue-50 hover:bg-blue-100 text-blue-600 rounded-lg font-bold text-xs transition" title="Editar Factura">
+                        <i class="fa-solid fa-pen"></i>
+                    </button>
+                </td>
+            </tr>
+        `;
+    });
+
+    modal.classList.remove('hidden');
+}
+
         // FUNCIÓN PARA ENVIAR FACTURA DE COMPRA AL PROVEEDOR POR WHATSAPP
 function sendInvoiceToProviderWhatsApp(payableId) {
     const inv = state.payables.find(p => p.id === payableId);
