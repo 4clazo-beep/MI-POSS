@@ -2188,9 +2188,22 @@ function sendClientCreditReminderWhatsApp(clientId) {
                 <span class="flex items-center gap-1">
                     <i class="fa-solid fa-tag text-emerald-500"></i> Descuento ($)
                 </span>
+                
                 <input type="number" id="cart-discount" value="0" min="0" oninput="updateCartDiscount(this.value)" 
                     class="w-28 px-2.5 py-1 text-xs border border-slate-200 dark:border-slate-700 rounded-lg text-right font-bold text-slate-800 dark:text-white bg-white dark:bg-slate-900 focus:outline-none focus:ring-2 focus:ring-emerald-500">
             </div>
+            <!-- BOTÓN ACTIVABLE DE OBSEQUIO -->
+<div class="flex justify-between items-center text-xs text-slate-500 dark:text-slate-400 font-medium">
+    <span class="flex items-center gap-1">
+        <i class="fa-solid fa-gift text-pink-500"></i> Modo Obsequio
+    </span>
+    <button type="button" id="btn-toggle-gift" onclick="toggleCartGift()"
+        class="px-3 py-1 rounded-lg text-xs font-bold border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 hover:bg-pink-50 transition flex items-center gap-1.5">
+        <i class="fa-solid fa-gift"></i>
+        <span id="btn-toggle-gift-text">Obsequio: NO</span>
+    </button>
+</div>
+
             <div class="flex justify-between items-center text-xs text-slate-500 dark:text-slate-400 font-medium">
     <span class="flex items-center gap-1">
         <i class="fa-solid fa-motorcycle text-amber-500"></i> Domicilio ($)
@@ -4541,6 +4554,20 @@ const deliveryInput = document.getElementById('cart-delivery');
 if (deliveryInput && document.activeElement !== deliveryInput) {
     deliveryInput.value = activeCart.delivery;
 }
+    if (activeCart.isGift === undefined) activeCart.isGift = false;
+
+    const giftBtn = document.getElementById('btn-toggle-gift');
+    const giftText = document.getElementById('btn-toggle-gift-text');
+    if (giftBtn && giftText) {
+        if (activeCart.isGift) {
+            giftBtn.className = 'px-3 py-1 rounded-lg text-xs font-bold border border-pink-500 bg-pink-600 text-white shadow-sm transition flex items-center gap-1.5';
+            giftText.innerText = 'Obsequio: SÍ';
+        } else {
+            giftBtn.className = 'px-3 py-1 rounded-lg text-xs font-bold border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 hover:bg-pink-50 transition flex items-center gap-1.5';
+            giftText.innerText = 'Obsequio: NO';
+        }
+    }
+
 
     if (activeCart.items.length === 0) {
         container.innerHTML = '<p class="text-center text-slate-400 py-6 text-xs md:text-sm">Este carrito está vacío</p>';
@@ -4575,7 +4602,8 @@ if (deliveryInput && document.activeElement !== deliveryInput) {
     });
 
     // Calcular el total restando el descuento de manera segura
-    const total = Math.max(0, subtotal - activeCart.discount) + activeCart.delivery;
+       const total = activeCart.isGift ? 0 : (Math.max(0, subtotal - activeCart.discount) + activeCart.delivery);
+
 
     document.getElementById('cart-subtotal').innerText = formatCOP(subtotal);
     document.getElementById('cart-total').innerText = formatCOP(total);
@@ -4650,6 +4678,8 @@ function clearCart() {
     renderCartTabs();
     renderCart();
     activeCart.delivery = 0;
+        activeCart.isGift = false;
+
 const deliveryInputClear = document.getElementById('cart-delivery');
 if (deliveryInputClear) deliveryInputClear.value = 0;
 }
@@ -4684,7 +4714,9 @@ function checkout(method) {
     const subtotal = state.cart.reduce((sum, item) => sum + (item.price * item.qty), 0);
     const discount = activeCart.discount || 0;
     const delivery = Number(activeCart.delivery) || 0;
-const total = Math.max(0, subtotal - discount) + delivery;
+    const isGift = Boolean(activeCart.isGift);
+    const total = isGift ? 0 : (Math.max(0, subtotal - discount) + delivery);
+
     
 
     if (method === 'Crédito') {
@@ -4716,18 +4748,20 @@ const total = Math.max(0, subtotal - discount) + delivery;
         }
     });
 
-    const newSale = {
+       const newSale = {
         id: Date.now(),
         date: new Date().toLocaleString(),
         clientName: clientName,
-        method: method,
-        account: method === 'Crédito' ? 'Cartera Crédito' : account.name,
+        method: isGift ? 'Obsequio' : method,
+        account: isGift ? 'Obsequio (Sin cobro)' : (method === 'Crédito' ? 'Cartera Crédito' : account.name),
         subtotal: subtotal,
         discount: discount,
         delivery: delivery,
+        isGift: isGift,
         total: total,
         items: [...state.cart]
     };
+
 
     state.sales.unshift(newSale);
     saveData();
@@ -8568,60 +8602,48 @@ function updateCartDiscount(val) {
     activeCart.discount = parseFloat(val) || 0;
     renderCart();
 }
-const LOW_STOCK_WEEKLY_KEY = 'pos_low_stock_last_monday_shown';
-
-// Devuelve la clave YYYY-MM-DD del lunes de la semana actual (00:00:00 hora local)
-function getCurrentWeekMondayKey(refDate = new Date()) {
-    const d = new Date(refDate.getFullYear(), refDate.getMonth(), refDate.getDate());
-    const day = d.getDay(); // 0 = domingo, 1 = lunes, ..., 6 = sábado
-    const diffToMonday = day === 0 ? -6 : 1 - day;
-    d.setDate(d.getDate() + diffToMonday);
-
-    const yyyy = d.getFullYear();
-    const mm = String(d.getMonth() + 1).padStart(2, '0');
-    const dd = String(d.getDate()).padStart(2, '0');
-    return `${yyyy}-${mm}-${dd}`;
+// Activa o desactiva el modo Obsequio en el carrito activo
+function toggleCartGift() {
+    const activeCart = getActiveCart();
+    activeCart.isGift = !activeCart.isGift;
+    renderCart();
 }
 
-function shouldShowWeeklyLowStockBanner(now = new Date()) {
-    // Solo días lunes (1)
-    if (now.getDay() !== 1) return false;
+// --- SISTEMA DE ALERTAS DE STOCK BAJO ---
 
-    const currentMondayKey = getCurrentWeekMondayKey(now);
-    const lastShownMondayKey = localStorage.getItem(LOW_STOCK_WEEKLY_KEY);
+// 1. Añadir umbral de stock bajo por defecto a los productos si no lo tienen
+function checkLowStockAlerts() {
+    if (!state.products || state.products.length === 0) return;
 
-    return lastShownMondayKey !== currentMondayKey;
-}
+    let lowStockProducts = [];
 
-function markWeeklyLowStockBannerShown(now = new Date()) {
-    localStorage.setItem(LOW_STOCK_WEEKLY_KEY, getCurrentWeekMondayKey(now));
-}
+    state.products.forEach(p => {
+        // Si el usuario no ha definido un límite, por defecto se activa si tiene 5 o menos unidades
+        const minStock = p.minStock !== undefined ? p.minStock : 5;
+        const currentStock = p.stock !== undefined ? p.stock : (p.stockBodega || 0);
 
-function checkAndShowLowStockBanner(threshold = 3, force = false) {
-    const banner = document.getElementById('low-stock-global-banner');
-    if (!banner) return;
+        if (currentStock <= minStock) {
+            lowStockProducts.push({
+                name: p.name,
+                stock: currentStock,
+                minStock: minStock
+            });
+        }
+    });
 
-    const lowStockProducts = (state.products || []).filter(p => Number(p.stock ?? 0) <= threshold);
-    if (lowStockProducts.length === 0) {
-        banner.classList.add('hidden');
-        return;
-    }
-
-    const now = new Date();
-    if (!force && !shouldShowWeeklyLowStockBanner(now)) {
-        banner.classList.add('hidden');
-        return;
-    }
-
-    banner.classList.remove('hidden', 'fade-out');
-    banner.style.opacity = '1';
-    banner.style.transform = 'translateY(0)';
-
-    if (!force) {
-        markWeeklyLowStockBannerShown(now);
+    // Si hay productos con stock bajo, mostrar alerta visual y notificación push del navegador
+    if (lowStockProducts.length > 0) {
+        showStockNotificationBanner(lowStockProducts);
+        
+        // Si el navegador soporta Notificaciones y el usuario dio permisos
+        if ("Notification" in window && Notification.permission === "granted") {
+            new Notification("⚠️ Alerta de Stock Bajo", {
+                body: `Tienes ${lowStockProducts.length} producto(s) por debajo del stock mínimo establecido.`,
+                icon: "https://cdn-icons-png.flaticon.com/512/565/565547.png"
+            });
+        }
     }
 }
-
 
 // 2. Banner visual flotante dentro de la aplicación
 function showStockNotificationBanner(products) {
@@ -9493,7 +9515,188 @@ function showLowStockAlertOnceDaily(alertCallback) {
         alertCallback();
     }
 }
+
  </script>
+<script>
+    // =========================================================================
+// OPTIMIZACIÓN DE RENDIMIENTO (SIN CAMBIAR LÓGICA DE NEGOCIO NI DATOS)
+// =========================================================================
+
+// 1. Evitar re-renderizar todo el DOM en cada snapshot de Firestore
+let _uiRefreshFrame = null;
+function scheduleRefreshAllUI() {
+    if (_uiRefreshFrame) cancelAnimationFrame(_uiRefreshFrame);
+    _uiRefreshFrame = requestAnimationFrame(() => {
+        _uiRefreshFrame = null;
+        refreshAllUI();
+    });
+}
+
+// 2. Evitar múltiples oyentes duplicados de Firestore (reduce CPU y red)
+let _posSnapshotUnsub = null;
+let _pettySnapshotUnsub = null;
+
+function listenRealtimeDatabase() {
+    if (_posSnapshotUnsub) _posSnapshotUnsub();
+    _posSnapshotUnsub = db.collection("pos_database").doc("main_data").onSnapshot((doc) => {
+        if (!doc.exists) return;
+        const cloudData = doc.data();
+        const cloudTime = new Date(cloudData.lastUpdated || 0).getTime();
+        const localTimeString = localStorage.getItem('pos_last_updated');
+        const localTime = localTimeString ? new Date(localTimeString).getTime() : 0;
+
+        if (cloudTime > localTime && Array.isArray(cloudData.products) && cloudData.products.length > 0) {
+            state.products = cloudData.products.map(p => {
+                p.stockBodega = p.stockBodega !== undefined ? Number(p.stockBodega) || 0 : 0;
+                p.stockAlmacen = p.stockAlmacen !== undefined ? Number(p.stockAlmacen) || 0 : (Number(p.stock) || 0);
+                p.stock = p.stockBodega + p.stockAlmacen;
+                return p;
+            });
+            state.sales = cloudData.sales || state.sales;
+            state.clients = cloudData.clients || state.clients;
+            state.accounts = cloudData.accounts || state.accounts;
+            state.providers = cloudData.providers || state.providers;
+            state.payables = cloudData.payables || state.payables;
+            state.cashRegister = cloudData.cashRegister || state.cashRegister;
+            state.cashHistory = cloudData.cashHistory || state.cashHistory;
+            if (Array.isArray(cloudData.pettyCash)) state.pettyCash = cloudData.pettyCash;
+
+            localStorage.setItem('pos_products', JSON.stringify(state.products));
+            localStorage.setItem('pos_sales', JSON.stringify(state.sales));
+            localStorage.setItem('pos_clients', JSON.stringify(state.clients));
+            localStorage.setItem('pos_accounts', JSON.stringify(state.accounts));
+            localStorage.setItem('pos_providers', JSON.stringify(state.providers));
+            localStorage.setItem('pos_payables', JSON.stringify(state.payables));
+            localStorage.setItem('pos_cash', JSON.stringify(state.cashRegister));
+            localStorage.setItem('pos_cash_history', JSON.stringify(state.cashHistory));
+            if (state.pettyCash) localStorage.setItem('pos_petty_cash', JSON.stringify(state.pettyCash));
+            localStorage.setItem('pos_last_updated', cloudData.lastUpdated);
+
+            scheduleRefreshAllUI();
+        }
+    });
+}
+
+// 3. Guardado local inmediato + debounce a Firestore (evita saturar la red)
+let _cloudSaveTimer = null;
+async function saveData() {
+    const timestamp = new Date().toISOString();
+    localStorage.setItem('pos_products', JSON.stringify(state.products));
+    localStorage.setItem('pos_sales', JSON.stringify(state.sales));
+    localStorage.setItem('pos_clients', JSON.stringify(state.clients));
+    localStorage.setItem('pos_accounts', JSON.stringify(state.accounts));
+    localStorage.setItem('pos_providers', JSON.stringify(state.providers));
+    localStorage.setItem('pos_payables', JSON.stringify(state.payables));
+    localStorage.setItem('pos_cash', JSON.stringify(state.cashRegister));
+    localStorage.setItem('pos_cash_history', JSON.stringify(state.cashHistory));
+    if (state.pettyCash) localStorage.setItem('pos_petty_cash', JSON.stringify(state.pettyCash));
+    localStorage.setItem('pos_last_updated', timestamp);
+
+    clearTimeout(_cloudSaveTimer);
+    _cloudSaveTimer = setTimeout(async () => {
+        try {
+            await db.collection("pos_database").doc("main_data").set({
+                products: state.products,
+                sales: state.sales,
+                clients: state.clients,
+                accounts: state.accounts,
+                providers: state.providers,
+                payables: state.payables,
+                cashRegister: state.cashRegister,
+                cashHistory: state.cashHistory,
+                pettyCash: state.pettyCash || [],
+                lastUpdated: timestamp
+            }, { merge: true });
+        } catch (error) {
+            console.error("Error al sincronizar con Firebase:", error);
+        }
+    }, 350);
+}
+
+// 4. Debounce para el buscador del POS (evita recalcular en cada tecla rápida)
+let _posSearchTimer = null;
+const _origFilterPOSProducts = typeof filterPOSProducts === 'function' ? filterPOSProducts : null;
+if (_origFilterPOSProducts) {
+    filterPOSProducts = function () {
+        clearTimeout(_posSearchTimer);
+        _posSearchTimer = setTimeout(_origFilterPOSProducts, 90);
+    };
+}
+
+// 5. Renderizado con DocumentFragment en POS (mucho más rápido con muchos productos)
+const _origRenderPOSProducts = typeof renderPOSProducts === 'function' ? renderPOSProducts : null;
+if (_origRenderPOSProducts) {
+    renderPOSProducts = function (filter = '') {
+        const grid = document.getElementById('pos-product-grid');
+        if (!grid) return;
+
+        const q = filter.toLowerCase();
+        const filtered = state.products.filter(p => {
+            const stockAlmacen = p.stockAlmacen !== undefined ? Number(p.stockAlmacen) || 0 : (Number(p.stock) || 0);
+            const ok = p.name.toLowerCase().includes(q) || (p.category && p.category.toLowerCase().includes(q));
+            return stockAlmacen > 0 && ok;
+        });
+
+        if (filtered.length === 0) {
+            grid.innerHTML = '<div class="col-span-full text-center text-slate-400 py-8 text-xs md:text-sm font-medium">No hay productos disponibles en el almacén.</div>';
+            return;
+        }
+
+        const grouped = {};
+        const labels = {};
+        for (const p of filtered) {
+            const rawCat = (p.category && p.category.trim()) ? p.category.trim() : 'General';
+            const key = rawCat.toLowerCase();
+            if (!grouped[key]) {
+                grouped[key] = [];
+                labels[key] = rawCat.toUpperCase();
+            }
+            grouped[key].push(p);
+        }
+
+        const frag = document.createDocumentFragment();
+        Object.keys(grouped)
+            .sort((a, b) => labels[a].localeCompare(labels[b]))
+            .forEach(key => {
+                const header = document.createElement('div');
+                header.className = 'col-span-full mt-3 mb-1 first:mt-0';
+                header.innerHTML = `<h3 class="text-xs md:text-sm font-bold text-emerald-700 dark:text-emerald-400 uppercase tracking-wider border-b-2 border-emerald-300 dark:border-slate-700 pb-1 flex items-center gap-1.5 bg-emerald-50/60 dark:bg-slate-800/50 px-2 py-1 rounded-lg"><i class="fa-solid fa-layer-group text-xs text-emerald-600"></i> ${labels[key]} (${grouped[key].length})</h3>`;
+                frag.appendChild(header);
+
+                grouped[key].forEach(p => {
+                    const stockBodega = p.stockBodega !== undefined ? Number(p.stockBodega) : 0;
+                    const stockAlmacen = p.stockAlmacen !== undefined ? Number(p.stockAlmacen) : (Number(p.stock) || 0);
+                    const card = document.createElement('div');
+                    card.className = 'bg-slate-50 hover:bg-emerald-50 border border-slate-200 hover:border-emerald-300 p-2.5 md:p-4 rounded-xl cursor-pointer transition flex flex-col justify-between active:scale-95';
+                    card.onclick = () => addToCart(p.id);
+                    card.innerHTML = `
+                        <div>
+                            <span class="text-[10px] font-semibold text-emerald-600 uppercase block">${p.category || 'General'}</span>
+                            <h4 class="font-bold text-slate-800 text-xs md:text-sm mt-0.5 line-clamp-2">${p.name}</h4>
+                        </div>
+                        <div class="mt-2 pt-1 border-t border-slate-100 space-y-1">
+                            <div class="flex justify-between items-center text-[11px]"><span class="text-slate-500">Bodega:</span><span class="font-bold text-amber-600">${stockBodega}</span></div>
+                            <div class="flex justify-between items-center text-[11px]"><span class="text-slate-500">Almacén:</span><span class="font-bold text-blue-600">${stockAlmacen}</span></div>
+                            <div class="flex justify-between items-center pt-1 border-t border-dashed border-slate-200">
+                                <span class="font-bold text-slate-900 text-xs md:text-sm">${formatCOP(p.price)}</span>
+                                <span class="text-[10px] font-bold text-emerald-700 bg-emerald-100 px-1.5 py-0.5 rounded">Tot: ${stockAlmacen}</span>
+                            </div>
+                        </div>`;
+                    frag.appendChild(card);
+                });
+            });
+
+        grid.replaceChildren(frag);
+    };
+}
+
+// 6. Pausar carruseles de fondo cuando la pestaña no está visible
+document.addEventListener('visibilitychange', () => {
+    const slides = document.getElementById('bg-slideshow-container');
+    if (slides) slides.style.display = document.hidden ? 'none' : '';
+});
+
+</script>
 
  
  <!-- MODAL DETALLE DE FACTURAS DE CRÉDITO POR CLIENTE -->
